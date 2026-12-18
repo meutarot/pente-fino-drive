@@ -1,5 +1,5 @@
 // Gera as páginas finais das duas versões a partir de src/.
-//   apps-script/Index.html  e  web/public/index.html
+//   apps-script/Index.html, apps-script-fechar/Index.html e web/public/index.html
 // Uso: node scripts/montar.mjs          (gera os arquivos)
 //      node scripts/montar.mjs --checar (só confere se estão atualizados; sai com erro se não)
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -19,6 +19,11 @@ const versoes = [
     saida: 'apps-script/Index.html',
     head: '<base target="_top">',
     adaptador: ler('src/adaptador-appsscript.js')
+  },
+  {
+    saida: 'apps-script-fechar/Index.html',
+    head: '<base target="_top">',
+    adaptador: ler('src/adaptador-appsscript-fechar.js')
   },
   {
     saida: 'web/public/index.html',

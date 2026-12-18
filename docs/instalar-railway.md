@@ -1,5 +1,9 @@
 # Instalar a versão Web (Railway)
 
+> **Em espera.** A Ateliê não usa Google Workspace, então a opção "Interno" abaixo não existe
+> para ela. Sem ela, o app fica "Externo" em modo de teste, com o aviso de "não verificado" e
+> cada colega cadastrado como usuário de teste. Veja `docs/DECISOES.md`.
+
 São duas partes: (A) criar o login do Google no Google Cloud e (B) publicar no Railway.
 A parte A não gera cobrança neste uso. A parte B segue o plano da sua conta no Railway.
 

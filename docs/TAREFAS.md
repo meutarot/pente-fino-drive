@@ -1,10 +1,9 @@
 # Tarefas
 
-Antes de começar uma tarefa, mova-a para "Em andamento" com o seu nome (`claude` ou `gemini`)
-e a branch. Ao abrir o PR, coloque o link. Depois do merge, mova para "Feito".
-
-## Em andamento
-_(nada)_
+Este arquivo é o **backlog** do projeto (e o histórico do que foi concluído). Para evitar conflitos,
+o "Em andamento" fica nas **Issues do GitHub**: cada tarefa ganha uma Issue própria e o agente a
+reserva comentando `[Agente] Pegando esta tarefa, branch <agente>/<assunto>`. O PR referencia
+`Closes #N` e move o item para "Feito" ao concluir.
 
 ## A fazer
 - [ ] **Testar com contas reais** (Renan): publicar o Apps Script, verificar com 2 ou 3 colegas e

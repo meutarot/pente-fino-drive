@@ -1,0 +1,19 @@
+{
+  "name": "pente-fino-drive",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pente fino: lista os arquivos do Google Drive abertos para qualquer pessoa com o link ou públicos na web",
+  "type": "module",
+  "scripts": {
+    "montar": "node scripts/montar.mjs",
+    "checar": "node scripts/montar.mjs --checar",
+    "testar": "node scripts/montar.mjs --checar && node --test \"tests/*.test.mjs\"",
+    "web": "node web/server.js"
+  },
+  "devDependencies": {
+    "jsdom": "^25.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

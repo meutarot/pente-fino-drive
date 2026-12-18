@@ -1,0 +1,13 @@
+{
+  "name": "pente-fino-drive-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Versão web (Railway) do Pente fino: links abertos no meu Drive",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

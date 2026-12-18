@@ -7,9 +7,10 @@ e a branch. Ao abrir o PR, coloque o link. Depois do merge, mova para "Feito".
 _(nada)_
 
 ## A fazer
-- [ ] **Testar com contas reais** (Renan): publicar o Apps Script, verificar com 2 ou 3 colegas e
-      anotar aqui o que confundiu. Isso inclui ver se o aviso de "app não verificado" aparece.
-- [ ] **Publicar no Railway** (Renan, com ajuda de um agente): seguir `docs/instalar-railway.md`.
+- [ ] **Testar com 2 ou 3 colegas** (Renan): mandar o link com a mensagem-modelo de
+      `docs/instalar-apps-script.md` e anotar o que confundiu, principalmente no aviso.
+- [ ] **Publicar no Railway**: em espera. Sem Workspace, a versão Web teria o mesmo aviso
+      e o modo "Teste" (ver `docs/DECISOES.md`).
 - [ ] **Incluir "qualquer pessoa da Ateliê com o link"** (`domainWithLink` / `domainCanFind`) como
       categoria opcional, de menor prioridade. Precisa de decisão: mostrar sempre ou num filtro?
 - [ ] **Revisar a lista de palavras sensíveis** (`SENSIVEL` em `src/logica.js`) com a equipe,
@@ -18,4 +19,6 @@ _(nada)_
 - [ ] **Identidade visual da Ateliê** na página (cores, fonte, logo), sem scripts externos novos.
 
 ## Feito
+- [x] Publicar a versão Apps Script e testar com a conta do Renan: busca confirmada com um
+      arquivo de teste (claude + Renan, 2026-12-18, Issue #3)
 - [x] Versão Apps Script e versão Web com a mesma interface, testes com dados falsos (claude, 2026-12-18)

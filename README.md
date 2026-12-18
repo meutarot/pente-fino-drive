@@ -11,9 +11,16 @@ A página mostra:
   na web e os que, pelo nome, parecem ter dados sensíveis (contrato, CPF, salário, senha, cliente, proposta…);
 - busca, filtros, um botão para baixar a lista em CSV e o passo a passo para fechar o link.
 
+## Fechar links pela ferramenta (opcional)
+
+Quem quiser pode usar uma segunda página, **"Pente fino: fechar links"**, para marcar arquivos e mudar
+todos para **Restrito** de uma vez, com confirmação antes e botão de desfazer. Ela pede uma permissão
+maior do Google (para poder mudar o compartilhamento), por isso fica separada da verificação.
+Instalação: [docs/instalar-fechar-links.md](docs/instalar-fechar-links.md).
+
 ## Segurança
 
-- A página só **lê informações** dos arquivos (nome, tipo, compartilhamento), com a permissão
+- A página de verificação só **lê informações** dos arquivos (nome, tipo, compartilhamento), com a permissão
   `drive.metadata.readonly`. Ela não abre o conteúdo, não muda compartilhamento e não apaga nada.
 - Cada pessoa vê só os próprios arquivos. Ninguém, nem quem instalou, vê o resultado dos outros.
 - Na versão web, a consulta acontece no navegador de quem usa. O servidor não recebe a lista.

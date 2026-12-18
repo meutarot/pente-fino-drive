@@ -75,7 +75,7 @@ var api = (function () {
       return garantirToken().then(function () { return drive('files', params); }).then(function (r) {
         var lista = (r.files || []).map(function (f) {
           var aberto = (f.permissions || []).filter(function (p) { return p.type === 'anyone'; })[0];
-          return { nome: f.name, tipo: f.mimeType, link: f.webViewLink, modificado: f.modifiedTime, papel: aberto ? aberto.role : '' };
+          return { id: f.id, nome: f.name, tipo: f.mimeType, link: f.webViewLink, modificado: f.modifiedTime, papel: aberto ? aberto.role : '' };
         });
         return { arquivos: lista, proxima: r.nextPageToken || null };
       });

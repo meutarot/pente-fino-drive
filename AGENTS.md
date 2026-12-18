@@ -15,12 +15,15 @@ Dono do projeto e quem aprova mudanças: **Renan Pocahy** (renan.pocahy@atelieme
 
 ## Regras que não podem ser quebradas
 
-1. **Só leitura.** O único escopo OAuth permitido é
-   `https://www.googleapis.com/auth/drive.metadata.readonly`.
-   Não adicione escopos (nem `drive`, `drive.readonly`, `drive.file`, `script.external_request`)
-   e não use `DriveApp` no Apps Script, porque ele força o escopo completo do Drive.
-   Qualquer função que **altere** compartilhamento precisa de aprovação explícita do Renan
-   numa issue ou PR, com confirmação por arquivo na interface.
+1. **A verificação é só leitura.** A página de verificação (`apps-script/` e `web/`) usa um único
+   escopo OAuth: `https://www.googleapis.com/auth/drive.metadata.readonly`. Não adicione escopos
+   a ela (nem `drive`, `drive.readonly`, `drive.file`, `script.external_request`) e não use
+   `DriveApp` no Apps Script, porque ele força o escopo completo do Drive.
+   **Mudar compartilhamento só no app separado `apps-script-fechar/`** (aprovado pelo Renan,
+   Issue #5). É o único lugar com o escopo `https://www.googleapis.com/auth/drive`, e ele só pode:
+   remover a permissão `anyone` de arquivos que a pessoa é dona, depois de ela **marcar e
+   confirmar** cada arquivo, e recriá-la no **desfazer**. Qualquer outra ação que altere arquivos
+   ou permissões precisa de nova aprovação do Renan. `tests/fechar.test.mjs` trava esses escopos.
 2. **Os dados não saem do navegador / da conta da pessoa.** Na versão web, o servidor só entrega
    a página e o `/config.js`. Não crie rotas que recebam, registrem ou guardem nomes, links ou
    metadados de arquivos. Nada de analytics ou scripts de terceiros além do login do Google.
@@ -39,9 +42,13 @@ src/                       FONTE da interface (edite aqui)
   pagina.html              HTML + CSS, com marcadores @@HEAD@@, @@ADAPTADOR@@, @@LOGICA@@
   logica.js                lógica da tela, compartilhada pelas duas versões
   adaptador-appsscript.js  conversa com o servidor do Apps Script (google.script.run)
+  adaptador-appsscript-fechar.js  idem, para o app de fechar (liga o modo "fechar" da lógica)
   adaptador-web.js         login Google Identity Services + Drive API REST no navegador
 scripts/montar.mjs         gera as páginas finais a partir de src/
-apps-script/               versão Apps Script (copiada para script.google.com)
+apps-script/               versão Apps Script: verificação, só leitura (copiada para script.google.com)
+  Codigo.gs, appsscript.json   (editados à mão)
+  Index.html               GERADO, não edite
+apps-script-fechar/        app OPCIONAL que fecha links marcados (escopo drive, outro projeto Apps Script)
   Codigo.gs, appsscript.json   (editados à mão)
   Index.html               GERADO, não edite
 web/                       versão Railway

@@ -15,12 +15,15 @@ Dono do projeto e quem aprova mudanças: **Renan Pocahy** (renan.pocahy@atelieme
 
 ## Regras que não podem ser quebradas
 
-1. **Só leitura.** O único escopo OAuth permitido é
-   `https://www.googleapis.com/auth/drive.metadata.readonly`.
-   Não adicione escopos (nem `drive`, `drive.readonly`, `drive.file`, `script.external_request`)
-   e não use `DriveApp` no Apps Script, porque ele força o escopo completo do Drive.
-   Qualquer função que **altere** compartilhamento precisa de aprovação explícita do Renan
-   numa issue ou PR, com confirmação por arquivo na interface.
+1. **A verificação é só leitura.** A página de verificação (`apps-script/` e `web/`) usa um único
+   escopo OAuth: `https://www.googleapis.com/auth/drive.metadata.readonly`. Não adicione escopos
+   a ela (nem `drive`, `drive.readonly`, `drive.file`, `script.external_request`) e não use
+   `DriveApp` no Apps Script, porque ele força o escopo completo do Drive.
+   **Mudar compartilhamento só no app separado `apps-script-fechar/`** (aprovado pelo Renan,
+   Issue #5). É o único lugar com o escopo `https://www.googleapis.com/auth/drive`, e ele só pode:
+   remover a permissão `anyone` de arquivos que a pessoa é dona, depois de ela **marcar e
+   confirmar** cada arquivo, e recriá-la no **desfazer**. Qualquer outra ação que altere arquivos
+   ou permissões precisa de nova aprovação do Renan. `tests/fechar.test.mjs` trava esses escopos.
 2. **Os dados não saem do navegador / da conta da pessoa.** Na versão web, o servidor só entrega
    a página e o `/config.js`. Não crie rotas que recebam, registrem ou guardem nomes, links ou
    metadados de arquivos. Nada de analytics ou scripts de terceiros além do login do Google.
@@ -39,9 +42,13 @@ src/                       FONTE da interface (edite aqui)
   pagina.html              HTML + CSS, com marcadores @@HEAD@@, @@ADAPTADOR@@, @@LOGICA@@
   logica.js                lógica da tela, compartilhada pelas duas versões
   adaptador-appsscript.js  conversa com o servidor do Apps Script (google.script.run)
+  adaptador-appsscript-fechar.js  idem, para o app de fechar (liga o modo "fechar" da lógica)
   adaptador-web.js         login Google Identity Services + Drive API REST no navegador
 scripts/montar.mjs         gera as páginas finais a partir de src/
-apps-script/               versão Apps Script (copiada para script.google.com)
+apps-script/               versão Apps Script: verificação, só leitura (copiada para script.google.com)
+  Codigo.gs, appsscript.json   (editados à mão)
+  Index.html               GERADO, não edite
+apps-script-fechar/        app OPCIONAL que fecha links marcados (escopo drive, outro projeto Apps Script)
   Codigo.gs, appsscript.json   (editados à mão)
   Index.html               GERADO, não edite
 web/                       versão Railway
@@ -94,8 +101,8 @@ gerados entram no mesmo commit.
     espera o merge (exceções combinadas antes na Issue).
   - Se a `main` avançar enquanto um PR estiver aberto, o autor faz `rebase` em `origin/main` e
     roda `npm run montar && npm run testar` antes do merge.
-  - **Arquivos gerados nunca se resolvem à mão.** Num conflito em `apps-script/Index.html` ou
-    `web/public/index.html`, resolva apenas `src/`, rode `npm run montar` e faça commit do resultado.
+  - **Arquivos gerados nunca se resolvem à mão.** Num conflito em `apps-script/Index.html`,
+    `apps-script-fechar/Index.html` ou `web/public/index.html`, resolva apenas `src/`, rode `npm run montar` e faça commit do resultado.
 - **Revisão cruzada e merge:**
   - PR do Claude é revisado pelo Gemini, e vice-versa. Quem faz o merge é sempre o **Renan**.
   - Como ambos usam a mesma conta no GitHub (não há como usar *Approve* no próprio PR), a revisão
@@ -110,10 +117,11 @@ gerados entram no mesmo commit.
 - **Descrição do PR** (em português): o que mudou, por quê, como foi testado, o que **não**
   foi possível testar e se alguma regra acima foi tocada.
   - **Teste manual pendente:** todo PR que mexa em `src/adaptador-web.js`,
-    `src/adaptador-appsscript.js` ou `apps-script/Codigo.gs` deve listar na descrição o que precisa
+    `src/adaptador-appsscript.js`, `src/adaptador-appsscript-fechar.js`, `apps-script/Codigo.gs`
+    ou `apps-script-fechar/Codigo.gs` deve listar na descrição o que precisa
     ser conferido com o Google de verdade; o Renan confere na versão publicada antes do merge.
 - **Checklist padrão de revisão cruzada** (conferir antes de marcar `✅ Aprovado para merge`):
-  - Escopo único `https://www.googleapis.com/auth/drive.metadata.readonly` preservado (sem `DriveApp` e sem novos escopos).
+  - A verificação (`apps-script/`, `web/`) mantém só `https://www.googleapis.com/auth/drive.metadata.readonly` (sem `DriveApp` e sem novos escopos). O escopo `drive` existe só em `apps-script-fechar/`, limitado ao que a regra 1 permite.
   - Zero dados saindo do navegador/conta; servidor web entrega apenas a página e `/config.js`.
   - Nenhum recurso externo novo (script, fonte, imagem, chamada de rede). Se for inevitável, precisa de decisão em `docs/DECISOES.md` e atualização da `Content-Security-Policy` em `web/server.js` no mesmo PR.
   - Paridade entre `apps-script/Codigo.gs` e `src/adaptador-web.js` quando houver mudança na consulta à API.
@@ -122,7 +130,7 @@ gerados entram no mesmo commit.
   - Comportamento novo tem teste em `tests/`, com dados falsos, e para as duas versões quando a mudança passar pelos adaptadores.
   - Acessibilidade não regride (foco visível, rótulos, contraste).
   - Arquivos gerados atualizados e `npm run testar` passando (inclusive no CI).
-  - Descrição do PR honesta sobre o que foi e o que não pôde ser testado; se mexer em `src/adaptador-web.js`, `src/adaptador-appsscript.js` ou `apps-script/Codigo.gs`, traz o bloco de **teste manual pendente** para o Renan conferir antes do merge.
+  - Descrição do PR honesta sobre o que foi e o que não pôde ser testado; se mexer nos adaptadores ou em qualquer `Codigo.gs`, traz o bloco de **teste manual pendente** para o Renan conferir antes do merge.
 - **Decisões que mudam o rumo** (escopo, arquitetura, dependência nova) vão para
   `docs/DECISOES.md`, com data, quem decidiu e o motivo. Leia esse arquivo antes de propor algo
   que já foi decidido.

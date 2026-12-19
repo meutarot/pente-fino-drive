@@ -251,3 +251,110 @@ test('elementos marcados como "oculto" ficam realmente escondidos (não bloqueia
     }
   }
 });
+
+// ---------- Ajustes da revisão do Gemini no PR #6 ----------
+
+function muitosArquivos(n) {
+  return Array.from({ length: n }, (_, i) => ({
+    id: 'arquivo' + String(i).padStart(6, '0'), nome: 'Arq ' + i, tipo: 'application/pdf',
+    link: 'https://x', modificado: '2026-01-01T00:00:00Z', papel: 'reader'
+  }));
+}
+
+test('revisão #6, item 1: se um lote falhar no meio, o que já fechou fica registrado e pode ser desfeito', async () => {
+  let chamada = 0;
+  const reabertos = [];
+  const w = carregar('apps-script-fechar/Index.html', {
+    quemSouEu: () => ({ email: 'a@b.c' }),
+    buscarPagina: (c) => ({ arquivos: c === 'link' ? muitosArquivos(120) : [], proxima: null }),
+    fecharLinks: (ids) => {
+      chamada++;
+      if (chamada === 2) throw new Error('Tempo esgotado');
+      return ids.map((id) => ({ id, ok: true, anterior: { role: 'reader', allowFileDiscovery: false } }));
+    },
+    reabrirLinks: (itens) => { reabertos.push(itens.length); return itens.map((i) => ({ id: i.id, ok: true })); }
+  });
+  const d = w.document;
+  w.verificar(); await esperar();
+  w.selecionarTodos(true);
+  w.pedirConfirmacao(); w.confirmarFechar(); await esperar(150);
+
+  assert.equal(d.querySelectorAll('#linhas tr.fechado').length, 50, 'o 1º lote fechou no Drive e aparece fechado');
+  assert.match(d.getElementById('feito').textContent, /50 links fechados agora/);
+  assert.match(d.getElementById('feito').textContent, /conexão falhou.*Tempo esgotado/);
+  assert.ok(d.getElementById('btnDesfazer'), 'Desfazer continua disponível');
+  assert.match(d.getElementById('contSel').textContent, /70 selecionados/, 'o que não fechou continua marcado');
+  assert.equal(d.getElementById('btnFechar').disabled, false, 'botão não fica preso');
+  assert.equal(d.getElementById('btnVerificar').disabled, false);
+  assert.equal(d.getElementById('nTotal').textContent, '70');
+
+  w.desfazer(); await esperar(150);
+  assert.deepEqual(reabertos, [50], 'desfaz só os 50 que fecharam');
+  assert.equal(d.querySelectorAll('#linhas tr.fechado').length, 0);
+});
+
+test('revisão #6, item 1: durante a operação, nada pode ser clicado em paralelo', async () => {
+  let liberar;
+  const chamadas = [];
+  const w = carregar('apps-script-fechar/Index.html', {
+    quemSouEu: () => ({ email: 'a@b.c' }),
+    buscarPagina: (c) => ({ arquivos: c === 'link' ? muitosArquivos(3) : [], proxima: null }),
+    fecharLinks: (ids) => { chamadas.push(ids.length); return ids.map((id) => ({ id, ok: true, anterior: { role: 'reader', allowFileDiscovery: false } })); }
+  });
+  // atrasa a resposta do servidor até liberarmos
+  const runOriginal = Object.getOwnPropertyDescriptor(w.google.script, 'run').get;
+  Object.defineProperty(w.google.script, 'run', { get() {
+    const r = runOriginal();
+    const fechar = r.fecharLinks;
+    r.fecharLinks = (...a) => new Promise((ok) => { liberar = ok; }).then(() => fechar(...a));
+    return r;
+  } });
+  const d = w.document;
+  w.verificar(); await esperar();
+  w.selecionarTodos(true);
+  w.pedirConfirmacao(); w.confirmarFechar(); await esperar(20);
+
+  assert.equal(d.getElementById('btnVerificar').disabled, true);
+  assert.equal(d.getElementById('btnFechar').disabled, true);
+  w.verificar(); w.confirmarFechar(); // devem ser ignorados
+  assert.equal(d.querySelectorAll('#linhas tr').length, 3, 'verificar no meio não zera a lista');
+
+  liberar(); await esperar(80);
+  assert.deepEqual(chamadas, [3], 'só uma chamada ao servidor');
+  assert.equal(d.getElementById('btnVerificar').disabled, false);
+  assert.equal(d.activeElement && d.activeElement.id, 'btnDesfazer', 'foco vai para o Desfazer');
+});
+
+test('revisão #6, item 2: o atalho para fechar links não aparece quando não há arquivos abertos', async () => {
+  const w = carregar('apps-script/Index.html', {
+    quemSouEu: () => ({ email: 'a@b.c', urlFechar: 'https://script.google.com/macros/s/XYZ/exec' }),
+    buscarPagina: () => ({ arquivos: [], proxima: null })
+  });
+  w.verificar(); await esperar();
+  const d = w.document;
+  assert.equal(w.getComputedStyle(d.getElementById('semNada')).display === 'none', false, '"Tudo certo" aparece');
+  const atalho = d.getElementById('irFechar');
+  assert.ok(d.getElementById('blocoLista').contains(atalho), 'atalho fica dentro da lista');
+  assert.equal(w.getComputedStyle(d.getElementById('blocoLista')).display, 'none');
+});
+
+test('revisão #6, item 3: o CSV não lista como abertos os arquivos já fechados', async () => {
+  const w = carregar('apps-script-fechar/Index.html', {
+    quemSouEu: () => ({ email: 'a@b.c' }),
+    buscarPagina: (c) => ({ arquivos: LISTA[c], proxima: null }),
+    fecharLinks: (ids) => ids.map((id) => ({ id, ok: true, anterior: { role: 'writer', allowFileDiscovery: false } }))
+  });
+  w.verificar(); await esperar();
+  const cx = w.document.querySelector('#linhas input[data-id="' + ID_A + '"]');
+  cx.checked = true; w.alternar(cx);
+  w.pedirConfirmacao(); w.confirmarFechar(); await esperar();
+  const csv = w.montarCsv();
+  assert.doesNotMatch(csv, /"Plano"/);
+  assert.match(csv, /"Foto"/);
+  assert.equal(csv.split('\r\n').length, 3, 'cabeçalho + 2 ainda abertos');
+});
+
+test('revisão #6, detalhe: texto da garantia não fica colado', () => {
+  const w = carregar('apps-script-fechar/Index.html', { quemSouEu: () => ({}), buscarPagina: () => ({ arquivos: [], proxima: null }) });
+  assert.doesNotMatch(w.document.getElementById('garantia').textContent, /marcar\.Nada/);
+});

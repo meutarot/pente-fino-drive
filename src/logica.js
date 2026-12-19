@@ -15,6 +15,7 @@ var MODO_FECHAR = api.modo === 'fechar';
 var selecionados = {};      // id -> true
 var ultimoLote = [];        // [{id, role, allowFileDiscovery}] do último fechamento, para desfazer
 var LOTE = 50;              // arquivos por chamada ao servidor
+var ocupado = false;        // true enquanto fecha ou desfaz: evita cliques em paralelo
 var SENSIVEL = /contrat|cpf|cnpj|\brg\b|sal[aá]ri|holerite|folha|senha|login|acesso|financ|fatura|pagament|boleto|banc[oá]|extrato|nota fiscal|\bnf-?e?\b|cliente|propost|or[cç]amento|admiss|demiss|rescis|passaporte|cnh|documento|pessoal|confidencial|sigilos/i;
 var TIPOS = {
   'application/vnd.google-apps.document': 'Documento',
@@ -72,7 +73,7 @@ function prepararModo() {
   $('titulo').textContent = 'Pente fino: fechar links abertos';
   $('subtitulo').innerHTML = 'Marque os arquivos que <b>você é dono</b> e que não precisam mais ficar abertos para ' +
     '<b>qualquer pessoa com o link</b>. A página muda o acesso deles para <b>Restrito</b>.';
-  $('garantia').innerHTML = '<strong>Esta página muda o compartilhamento, mas só do que você marcar.</strong>' +
+  $('garantia').innerHTML = '<strong>Esta página muda o compartilhamento, mas só do que você marcar.</strong> ' +
     'Nada muda antes de você confirmar, e dá para desfazer logo depois. Ela só tira o acesso de ' +
     '"qualquer pessoa com o link": quem você adicionou pelo e-mail continua com acesso. ' +
     'Ela não abre o conteúdo nem apaga arquivos. O resultado aparece só para você, nesta tela.';
@@ -90,7 +91,7 @@ function falhou(e) {
     (e && e.message ? e.message : e);
   box.classList.remove('oculto');
   $('status').textContent = '';
-  $('btnVerificar').disabled = false;
+  definirOcupado(false);
 }
 
 function buscarTudo(categoria, token) {
@@ -109,6 +110,7 @@ function buscarTudo(categoria, token) {
 }
 
 function verificar() {
+  if (ocupado) return;
   arquivos = [];
   selecionados = {};
   ultimoLote = [];
@@ -220,7 +222,7 @@ function atualizarBarra() {
   if (!MODO_FECHAR) return;
   var n = idsSelecionados().length;
   $('contSel').innerHTML = '<b>' + n + '</b> ' + (n === 1 ? 'selecionado' : 'selecionados');
-  $('btnFechar').disabled = n === 0;
+  $('btnFechar').disabled = n === 0 || ocupado;
   var abertosVisiveis = visiveis().filter(function (a) { return !a.fechado; });
   $('selTodos').checked = abertosVisiveis.length > 0 && abertosVisiveis.every(function (a) { return selecionados[a.id]; });
 }
@@ -259,67 +261,110 @@ function fecharConfirmacao() {
   $('btnFechar').focus();
 }
 
-function emLotes(lista, fn) {
-  var resultados = [];
+// Chama o servidor em lotes. Cada lote é aplicado na tela assim que volta: se um lote seguinte
+// falhar (rede, tempo esgotado), o que já mudou no Drive continua aparecendo certo e pode ser desfeito.
+function emLotes(lista, fn, aoLote) {
   var i = 0;
   function proximo() {
-    if (i >= lista.length) return Promise.resolve(resultados);
+    if (i >= lista.length) return Promise.resolve();
     var lote = lista.slice(i, i + LOTE);
     i += LOTE;
-    return fn(lote).then(function (r) { resultados = resultados.concat(r); return proximo(); });
+    return fn(lote).then(function (r) { aoLote(r); return proximo(); });
   }
   return proximo();
 }
 
+function definirOcupado(sim) {
+  ocupado = sim;
+  $('btnVerificar').disabled = sim;
+  var bd = document.getElementById('btnDesfazer');
+  if (bd) bd.disabled = sim;
+  atualizarBarra();
+}
+
+function textoErro(e) {
+  return e && e.message ? e.message : String(e);
+}
+
 function confirmarFechar() {
+  if (ocupado) return;
   var ids = idsSelecionados();
   $('btnConfirmar').disabled = true;
   $('confirmar').classList.add('oculto');
-  $('btnFechar').disabled = true;
+  ultimoLote = [];
+  var falhas = [];
+  var fechados = 0;
+  definirOcupado(true);
   $('status').textContent = 'Fechando ' + ids.length + (ids.length === 1 ? ' link…' : ' links…');
-  emLotes(ids, api.fecharLinks).then(function (res) {
-    ultimoLote = [];
-    var falhas = [];
+  function aoLote(res) {
     res.forEach(function (r) {
       var a = porId(r.id);
       if (!a) return;
       if (r.ok) {
         a.fechado = true;
+        fechados++;
         delete selecionados[r.id];
         if (r.anterior) ultimoLote.push({ id: r.id, role: r.anterior.role, allowFileDiscovery: r.anterior.allowFileDiscovery });
       } else {
         falhas.push(a.nome + ': ' + (r.erro || 'erro desconhecido'));
       }
     });
-    var ok = res.filter(function (r) { return r.ok; }).length;
-    $('status').textContent = '';
-    mostrarFeito(ok + (ok === 1 ? ' link fechado agora.' : ' links fechados agora.'), falhas, ultimoLote.length > 0);
     desenhar();
-  }).catch(falhou);
+  }
+  function fim(erro) {
+    $('status').textContent = '';
+    if (erro) {
+      falhas.push('a conexão falhou antes de terminar (' + textoErro(erro) + '). Os arquivos que não aparecem como ' +
+        '"Fechado agora" continuam abertos e seguem marcados: tente de novo');
+    }
+    definirOcupado(false);
+    mostrarFeito(fechados + (fechados === 1 ? ' link fechado agora.' : ' links fechados agora.'), falhas, ultimoLote.length > 0);
+    desenhar();
+    var bd = document.getElementById('btnDesfazer');
+    if (bd) bd.focus(); else $('btnFechar').focus();
+  }
+  emLotes(ids, api.fecharLinks, aoLote).then(function () { fim(null); }, fim);
 }
 
 function desfazer() {
+  if (ocupado || !ultimoLote.length) return;
   var itens = ultimoLote.slice();
-  if (!itens.length) return;
+  var falhas = [];
+  var reabertos = 0;
+  definirOcupado(true);
   $('status').textContent = 'Reabrindo ' + itens.length + (itens.length === 1 ? ' link…' : ' links…');
-  emLotes(itens, api.reabrirLinks).then(function (res) {
-    var falhas = [];
+  function aoLote(res) {
     res.forEach(function (r) {
       var a = porId(r.id);
       if (!a) return;
-      if (r.ok) a.fechado = false; else falhas.push(a.nome + ': ' + (r.erro || 'erro desconhecido'));
+      if (r.ok) {
+        a.fechado = false;
+        reabertos++;
+        ultimoLote = ultimoLote.filter(function (x) { return x.id !== r.id; });
+      } else {
+        falhas.push(a.nome + ': ' + (r.erro || 'erro desconhecido'));
+      }
     });
-    ultimoLote = [];
-    var ok = res.filter(function (r) { return r.ok; }).length;
-    $('status').textContent = '';
-    mostrarFeito('Desfeito: ' + ok + (ok === 1 ? ' link voltou' : ' links voltaram') + ' a ficar aberto(s) como antes.', falhas, false);
     desenhar();
-  }).catch(falhou);
+  }
+  function fim(erro) {
+    $('status').textContent = '';
+    if (erro) {
+      falhas.push('a conexão falhou antes de terminar (' + textoErro(erro) + '). Clique em Desfazer de novo para ' +
+        'reabrir o que faltou');
+    }
+    // ultimoLote agora tem só o que não voltou (falha ou conexão caída): o Desfazer continua disponível para eles.
+    definirOcupado(false);
+    mostrarFeito('Desfeito: ' + reabertos + (reabertos === 1 ? ' link voltou' : ' links voltaram') +
+      ' a ficar aberto(s) como antes.', falhas, ultimoLote.length > 0);
+    desenhar();
+  }
+  emLotes(itens, api.reabrirLinks, aoLote).then(function () { fim(null); }, fim);
 }
 
 function mostrarFeito(texto, falhas, podeDesfazer) {
   var html = '<span>' + esc(texto) + '</span>';
-  if (podeDesfazer) html += '<button class="sec" onclick="desfazer()">Desfazer</button>';
+  if (podeDesfazer) html += '<button id="btnDesfazer" class="sec" onclick="desfazer()">Desfazer</button>';
   if (falhas.length) {
     html += '<div style="flex-basis:100%;color:var(--alerta)">Não foi possível mudar: ' +
       falhas.map(esc).join('; ') + '</div>';
@@ -328,17 +373,22 @@ function mostrarFeito(texto, falhas, podeDesfazer) {
   $('feito').classList.remove('oculto');
 }
 
-function baixarCsv() {
+// No app de fechar, os arquivos fechados agora saem do CSV (ele lista só links abertos).
+function montarCsv() {
   var cab = ['Nome', 'Tipo', 'Quem acessa', 'Permissão', 'Modificado', 'Atenção', 'Link'];
-  var linhas = arquivos.map(function (a) {
+  var linhas = arquivos.filter(function (a) { return !a.fechado; }).map(function (a) {
     var aviso = [a.editor ? 'Qualquer pessoa pode editar' : '', a.sensivel ? 'Nome sugere dado sensível' : '']
       .filter(Boolean).join('; ');
     return [a.nome, tipoAmigavel(a.tipo), a.categoria === 'publico' ? 'Público na web' : 'Qualquer pessoa com o link',
       PAPEIS[a.papel] || '', dataBr(a.modificado), aviso, a.link];
   });
-  var csv = [cab].concat(linhas).map(function (l) {
+  return [cab].concat(linhas).map(function (l) {
     return l.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(';');
   }).join('\r\n');
+}
+
+function baixarCsv() {
+  var csv = montarCsv();
   var blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
   var a = document.createElement('a');
   a.href = URL.createObjectURL(blob);

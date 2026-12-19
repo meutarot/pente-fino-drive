@@ -15,9 +15,10 @@ reserva comentando `[Agente] Pegando esta tarefa, branch <agente>/<assunto>`. O 
       categoria opcional, de menor prioridade. Precisa de decisão: mostrar sempre ou num filtro?
 - [ ] **Revisar a lista de palavras sensíveis** (`SENSIVEL` em `src/logica.js`) com a equipe,
       para reduzir falsos alarmes como "acesso" e "documento".
-- [ ] **Identidade visual da Ateliê** na página (cores, fonte, logo), sem scripts externos novos.
 
 ## Feito
+- [x] Identidade visual do Atelier Media: tema Papel, tipografia local (Helvetica Neue / Menlo),
+      marca em versão "só o nome" e token cobre ativo nos filtros, sem recursos externos (gemini, 2026-12-19, Issue #15)
 - [x] Acessibilidade (WCAG 2.2 AA): contraste de controles/foco, trava de foco no modal,
       regiões vivas, rótulos e tabela acessível, com testes automatizados (gemini, 2026-12-19, Issue #9)
 - [x] Publicar a versão Apps Script e testar com a conta do Renan: busca confirmada com um

@@ -49,7 +49,10 @@ test('a11y: semântica, rótulos, ARIA e foco visível nas 3 páginas geradas', 
     // Identidade visual Atelier Media (versão só o nome, sem recursos externos)
     const marca = d.querySelector('main#conteudo header.topo-marca .am-nome');
     assert.ok(marca, arquivo + ': marca atelier media dentro do main');
-    assert.equal(marca.getAttribute('aria-label'), 'Atelier Media', arquivo + ': aria-label da marca');
+    assert.equal(marca.getAttribute('aria-label'), null, arquivo + ': não usa aria-label em <p>');
+    const marcaSr = marca.querySelector('.sr-only');
+    assert.equal(marcaSr && marcaSr.textContent, 'Atelier Media', arquivo + ': texto acessível da marca com espaço');
+    assert.ok(marca.querySelector('[aria-hidden="true"] .am-media'), arquivo + ': parte visual da marca isolada com aria-hidden');
     assert.equal(d.querySelectorAll('link[rel="stylesheet"], img').length, 0, arquivo + ': sem fontes/imagens externas');
 
     // Hierarquia de cabeçalhos: h1 único e sem pular níveis (sem h3/h4 órfãos)

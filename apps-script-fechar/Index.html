@@ -11,6 +11,7 @@
     --tinta: #0a0a0a; --suave: #66655f; --linha: #cdc9c0; --borda-controle: #66655f;
     --marca-media: #6e6e73; --pessoa: #b5623a; --sistema: #2f7f7a;
     --acao: #0a0a0a; --foco: #0a0a0a;
+    /* Extensões locais de feedback (derivadas do sistema para estados de erro, aviso e sucesso >= 4.5:1) */
     --alerta: #a8241c; --alerta-fundo: #fdecea;
     --atencao: #864525; --atencao-fundo: #f7ebe4;
     --ok: #205d59; --ok-fundo: #e6f1f0;
@@ -28,7 +29,7 @@
   .topo-marca { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 18px; margin-bottom: 28px; border-bottom: 1px solid var(--linha); }
   .am-nome { font-family: var(--font-sans); font-size: 24px; letter-spacing: -0.035em; white-space: nowrap; line-height: 1; margin: 0; }
   .am-nome b { font-weight: 700; color: var(--tinta); }
-  .am-nome span { font-weight: 300; color: var(--marca-media); margin-left: 0.2em; }
+  .am-nome .am-media { font-weight: 300; color: var(--marca-media); margin-left: 0.2em; }
   .rastro { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--suave); }
   h1 { font-size: 32px; line-height: 1.12; font-weight: 700; margin: 0 0 10px; letter-spacing: -0.02em; }
   h2 { font-size: 20px; line-height: 1.2; font-weight: 700; margin: 36px 0 12px; letter-spacing: -0.01em; }
@@ -97,7 +98,7 @@
 <body>
 <main id="conteudo">
   <header class="topo-marca">
-    <p class="am-nome" aria-label="Atelier Media"><b>atelier</b><span>media</span></p>
+    <p class="am-nome"><span class="sr-only">Atelier Media</span><span aria-hidden="true"><b>atelier</b><span class="am-media">media</span></span></p>
     <span class="rastro">Ferramenta interna · Google Drive</span>
   </header>
   <h1 id="titulo">Pente fino: links abertos no meu Drive</h1>

@@ -465,15 +465,65 @@ function visiveis() {
   });
 }
 
+// Em "Todos" e sem busca, a lista vira árvore: cada pasta com o que está dentro dela logo abaixo, recuado.
+// Com busca ou filtro, fica plana (senão os resultados ficariam espalhados pela árvore).
+function emArvore() {
+  return filtroAtual === 'todos' && !$('busca').value.trim();
+}
+
+// Devolve [{ a, nivel }] na ordem de exibição. Raízes e irmãos mantêm a ordem atual (prioridade);
+// dentro de uma pasta, as subpastas vêm primeiro.
+function ordemArvore(lista) {
+  var mapa = {};
+  lista.forEach(function (a) { if (a.id) mapa[a.id] = a; });
+  var filhos = {};
+  var raizes = [];
+  lista.forEach(function (a) {
+    var pai = a.id && a.pais && a.pais.length ? mapa[a.pais[0]] : null;
+    if (pai && pai !== a) (filhos[pai.id] = filhos[pai.id] || []).push(a);
+    else raizes.push(a);
+  });
+  Object.keys(filhos).forEach(function (id) {
+    filhos[id].sort(function (x, y) { return (ehPasta(y) ? 1 : 0) - (ehPasta(x) ? 1 : 0); });
+  });
+  var saida = [];
+  var marca = {}; // marca única de "já mostrado" neste desenho (não depende de id nem de contador)
+  function visitar(a, nivel) {
+    if (a.__arvore === marca) return;
+    a.__arvore = marca;
+    saida.push({ a: a, nivel: nivel });
+    (a.id ? filhos[a.id] || [] : []).forEach(function (f) { visitar(f, nivel + 1); });
+  }
+  raizes.forEach(function (a) { visitar(a, 0); });
+  lista.forEach(function (a) { visitar(a, 0); }); // segurança: nada fica de fora (ex.: ciclo)
+  return saida;
+}
+
+function contarDentro(id) {
+  var n = 0;
+  arquivos.forEach(function (a) {
+    var atual = a;
+    for (var k = 0; k < 30 && atual && atual.pais && atual.pais.length; k++) {
+      if (atual.pais[0] === id) { n++; break; }
+      atual = porId(atual.pais[0]);
+    }
+  });
+  return n;
+}
+
 function desenhar() {
   atualizarNumeros();
-  var html = visiveis().map(function (a) {
+  var linhasOrdem = emArvore() ? ordemArvore(visiveis()) : visiveis().map(function (a) { return { a: a, nivel: 0 }; });
+  var html = linhasOrdem.map(function (item) {
+    var a = item.a;
+    var nivel = Math.min(item.nivel, 8);
     var tags = '';
     if (a.fechado) tags += '<span class="tag t-fechado">' + (a.fechadoPelaPasta ? 'Fechado junto com a pasta' : 'Fechado agora') + '</span>';
     if (bloqueadoPorPasta(a)) {
       tags += '<span class="tag t-link">' + esc(textoViaPasta(a)) + '</span>';
       var pasta = a.viaPasta !== '?' ? porId(a.viaPasta) : null;
-      if (MODO_FECHAR && pasta && !pasta.viaPasta && ID_SEGURO.test(pasta.id)) {
+      // Na árvore a pasta já está logo acima; o atalho só ajuda na lista plana (busca ou filtro).
+      if (MODO_FECHAR && !emArvore() && pasta && !pasta.viaPasta && ID_SEGURO.test(pasta.id)) {
         tags += '<button type="button" class="sec" style="padding:2px 10px;font-size:12px" ' +
           'onclick="selecionarPasta(\'' + pasta.id + '\')">Selecionar a pasta</button>';
       }
@@ -486,7 +536,15 @@ function desenhar() {
         ' aria-label="Selecionar ' + esc(a.nome) + '" onchange="alternar(this)"></td>'
       : '';
     return '<tr' + (a.fechado ? ' class="fechado"' : '') + '>' + sel +
-      '<td><a href="' + esc(a.link) + '" target="_blank" rel="noopener">' + esc(a.nome) + '<span class="sr-only"> (abre em nova aba)</span></a><br>' + tags + '</td>' +
+      '<td' + (nivel ? ' style="padding-left:' + (16 + nivel * 24) + 'px"' : '') + '>' +
+        (nivel ? '<span aria-hidden="true" style="color:var(--suave);margin-right:6px">↳</span>' : '') +
+        '<a href="' + esc(a.link) + '" target="_blank" rel="noopener">' + esc(a.nome) +
+        '<span class="sr-only"> (abre em nova aba)</span></a>' +
+        (ehPasta(a) && emArvore() ? (function () {
+          var n = contarDentro(a.id);
+          return n ? ' <span style="color:var(--suave);font-size:12px;white-space:nowrap">· ' + n + (n === 1 ? ' item dentro' : ' itens dentro') + '</span>' : '';
+        })() : '') +
+        '<br>' + tags + '</td>' +
       '<td>' + esc(tipoAmigavel(a.tipo)) + '</td>' +
       '<td>' + (a.fechado
         ? '<span class="tag t-fechado">Restrito</span>'

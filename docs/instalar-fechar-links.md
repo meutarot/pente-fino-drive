@@ -88,3 +88,5 @@ de "app não verificado":
   por item, só na pasta de origem. A ferramenta mostra "Aberto pela pasta X", não deixa marcar esses
   itens e oferece **Selecionar a pasta**. Se a pasta de origem for de outra pessoa, ela mostra quem é o
   dono: só o dono fecha, ou você move os seus itens para uma pasta sua.
+- Sem busca e com o filtro **Todos**, a lista aparece **em árvore**: cada pasta com o que está dentro
+  dela logo abaixo, recuado, e quantos itens tem dentro. Com busca ou filtro, a lista fica plana.

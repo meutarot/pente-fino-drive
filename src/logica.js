@@ -117,6 +117,7 @@ function verificar() {
   selecionados = {};
   ultimoLote = [];
   $('feito').classList.add('oculto');
+  $('feito').classList.remove('feito-erro');
   $('erro').classList.add('oculto');
   $('btnVerificar').disabled = true;
   $('status').textContent = 'Conectando à sua conta Google…';
@@ -355,10 +356,11 @@ function confirmarFechar() {
         '"Fechado agora" continuam abertos e seguem marcados: tente de novo');
     }
     definirOcupado(false);
-    var texto = fechados === 0 && falhas.length
+    var semSucesso = fechados === 0 && falhas.length > 0;
+    var texto = semSucesso
       ? 'Nenhum link foi fechado.'
       : fechados + (fechados === 1 ? ' link fechado agora.' : ' links fechados agora.');
-    mostrarFeito(texto, falhas, ultimoLote.length > 0);
+    mostrarFeito(texto, falhas, ultimoLote.length > 0, semSucesso);
     desenhar();
     var bd = document.getElementById('btnDesfazer');
     if (bd) bd.focus();
@@ -397,10 +399,11 @@ function desfazer() {
     }
     // ultimoLote agora tem só o que não voltou (falha ou conexão caída): o Desfazer continua disponível para eles.
     definirOcupado(false);
-    var texto = reabertos === 0 && falhas.length
+    var semSucesso = reabertos === 0 && falhas.length > 0;
+    var texto = semSucesso
       ? 'Nada foi desfeito.'
       : 'Desfeito: ' + reabertos + (reabertos === 1 ? ' link voltou a ficar aberto como antes.' : ' links voltaram a ficar abertos como antes.');
-    mostrarFeito(texto, falhas, ultimoLote.length > 0);
+    mostrarFeito(texto, falhas, ultimoLote.length > 0, semSucesso);
     desenhar();
     var bd = document.getElementById('btnDesfazer');
     if (bd) bd.focus();
@@ -410,7 +413,7 @@ function desfazer() {
   emLotes(itens, api.reabrirLinks, aoLote).then(function () { fim(null); }, fim);
 }
 
-function mostrarFeito(texto, falhas, podeDesfazer) {
+function mostrarFeito(texto, falhas, podeDesfazer, ehErro) {
   var html = '<span>' + esc(texto) + '</span>';
   if (podeDesfazer) html += '<button id="btnDesfazer" type="button" class="sec" onclick="desfazer()">Desfazer</button>';
   if (falhas.length) {
@@ -418,6 +421,7 @@ function mostrarFeito(texto, falhas, podeDesfazer) {
       falhas.map(esc).join('; ') + '</div>';
   }
   $('feito').innerHTML = html;
+  $('feito').classList.toggle('feito-erro', !!ehErro);
   $('feito').classList.remove('oculto');
 }
 

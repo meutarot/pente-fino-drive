@@ -390,3 +390,50 @@ test('mensagem certa quando fechar ou desfazer falha por inteiro (#11)', async (
   w2.pedirConfirmacao(); w2.confirmarFechar(); await esperar();
   assert.match(w2.document.getElementById('feito').textContent, /^Nenhum link foi fechado\..*sem permissão/);
 });
+
+test('caixa de resultado fica vermelha (feito-erro) quando nada dá certo e verde em sucesso/parcial (#13)', async () => {
+  let modo = 'falha-fechar';
+  const w = carregar('apps-script-fechar/Index.html', {
+    quemSouEu: () => ({ email: 'a@b.c' }),
+    buscarPagina: (c) => ({ arquivos: LISTA[c], proxima: null }),
+    fecharLinks: (ids) => {
+      if (modo === 'falha-fechar') return ids.map((id) => ({ id, ok: false, erro: 'sem permissão' }));
+      if (modo === 'parcial') {
+        return ids.map((id) => id === ID_D
+          ? { id, ok: false, erro: 'sem permissão' }
+          : { id, ok: true, anterior: { role: 'writer', allowFileDiscovery: false } });
+      }
+      return ids.map((id) => ({ id, ok: true, anterior: { role: 'reader', allowFileDiscovery: false } }));
+    },
+    reabrirLinks: (itens) => {
+      if (modo === 'falha-desfazer') throw new Error('Tempo esgotado');
+      return itens.map((i) => ({ id: i.id, ok: true }));
+    }
+  });
+  const d = w.document;
+  const caixa = d.getElementById('feito');
+  w.verificar(); await esperar();
+
+  // 1) Falha total ao fechar -> estilo de alerta (feito-erro)
+  for (const id of [ID_A, ID_D]) {
+    const cx = d.querySelector('#linhas input[data-id="' + id + '"]');
+    cx.checked = true; w.alternar(cx);
+  }
+  w.pedirConfirmacao(); w.confirmarFechar(); await esperar();
+  assert.equal(caixa.classList.contains('feito-erro'), true, 'falha total ao fechar usa estilo de alerta');
+
+  // 2) Sucesso parcial -> volta ao estilo verde (sem feito-erro)
+  modo = 'parcial';
+  w.pedirConfirmacao(); w.confirmarFechar(); await esperar();
+  assert.equal(caixa.classList.contains('feito-erro'), false, 'sucesso parcial mantém estilo verde');
+
+  // 3) Falha total ao desfazer -> estilo de alerta (feito-erro)
+  modo = 'falha-desfazer';
+  w.desfazer(); await esperar();
+  assert.equal(caixa.classList.contains('feito-erro'), true, 'falha total ao desfazer usa estilo de alerta');
+
+  // 4) Desfazer seguinte com sucesso -> volta ao estilo verde
+  modo = 'ok';
+  w.desfazer(); await esperar();
+  assert.equal(caixa.classList.contains('feito-erro'), false, 'desfazer bem-sucedido remove estilo de alerta');
+});

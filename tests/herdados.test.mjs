@@ -156,8 +156,11 @@ test('tela: itens dentro de pasta aberta ficam bloqueados, com a pasta indicada 
 
   w.selecionarTodos(true);
   assert.match(d.getElementById('contSel').textContent, /2 selecionados/, 'selecionar todos ignora os bloqueados');
+  assert.equal(d.querySelectorAll('#linhas button').length, 0, 'na árvore, sem botão repetido em cada linha');
   w.selecionarTodos(false);
-  w.selecionarPasta('pasta1');
+  d.getElementById('busca').value = 'IRPF'; w.desenhar();
+  assert.ok([...d.querySelectorAll('#linhas button')].some((b) => /Selecionar a pasta/.test(b.textContent)), 'na lista com busca, o atalho aparece');
+  w.selecionarPasta('pasta1'); // também limpa a busca para mostrar a pasta
   assert.match(d.getElementById('contSel').textContent, /1 selecionado/);
   assert.equal(cx('pasta1').checked, true);
 });
@@ -244,4 +247,29 @@ test('verificação (só leitura): mostra a pasta de origem, sem caixas nem bot�
   w.verificar(); await esperar();
   assert.match(w.document.getElementById('linhas').textContent, /Aberto pela pasta “Projeto”/);
   assert.equal(w.document.querySelectorAll('#linhas button, #linhas input').length, 0);
+});
+
+test('árvore: em "Todos" sem busca, cada pasta aparece com o que está dentro, recuado; com filtro, lista plana', async () => {
+  const w = carregar({ quemSouEu: () => ({}), buscarPagina: (c) => ({ arquivos: c === 'link' ? json(LISTA) : [], proxima: null }) });
+  const d = w.document;
+  w.verificar(); await esperar();
+  const ordem = () => [...d.querySelectorAll('#linhas input[type=checkbox]')].map((cx) => cx.getAttribute('data-id'));
+  const recuo = (id) => d.querySelector('input[data-id="' + id + '"]').closest('tr').children[1].style.paddingLeft;
+  const o = ordem();
+  // Projeto > Exportados > IRPF, e Proposta (link próprio) também dentro de Projeto
+  assert.ok(o.indexOf('pasta1') < o.indexOf('sub1') && o.indexOf('sub1') < o.indexOf('arq1'), o.join(','));
+  assert.ok(o.indexOf('pasta1') < o.indexOf('proprio'));
+  assert.equal(o.length, LISTA.length, 'nenhum item some');
+  assert.equal(recuo('pasta1'), '');
+  assert.equal(recuo('sub1'), '40px');
+  assert.equal(recuo('arq1'), '64px');
+  assert.match(d.querySelector('input[data-id="pasta1"]').closest('tr').textContent, /3 itens dentro/);
+  assert.match(d.querySelector('input[data-id="sub1"]').closest('tr').textContent, /1 item dentro/);
+
+  // Com busca: plana, sem recuo nem contagem
+  d.getElementById('busca').value = 'IRPF'; w.desenhar();
+  assert.deepEqual(ordem(), ['arq1']);
+  assert.equal(recuo('arq1'), '');
+  d.getElementById('busca').value = ''; w.desenhar();
+  assert.equal(recuo('arq1'), '64px');
 });

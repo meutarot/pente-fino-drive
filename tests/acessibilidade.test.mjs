@@ -120,7 +120,8 @@ test('a11y: contraste WCAG 2.2 AA (>= 4.5:1 texto, >= 3:1 controles e foco)', ()
     ['--foco sobre --cartao', vars.foco, vars.cartao],
     ['--foco sobre --fundo', vars.foco, vars.fundo],
     ['--foco sobre --atencao-fundo', vars.foco, vars['atencao-fundo']],
-    ['--foco sobre --ok-fundo', vars.foco, vars['ok-fundo']]
+    ['--foco sobre --ok-fundo', vars.foco, vars['ok-fundo']],
+    ['--foco sobre --alerta-fundo', vars.foco, vars['alerta-fundo']]
   ];
   for (const [desc, a, b] of paresControles) {
     assert.ok(contraste(a, b) >= 3.0, `${desc}: contraste ${contraste(a, b).toFixed(2)} < 3.0`);

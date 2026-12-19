@@ -44,7 +44,7 @@ o caminho é o administrador do Google Workspace usar os relatórios de exposiç
 | Configuração | Copiar 3 arquivos e publicar | Projeto no Google Cloud + deploy no Railway |
 | Situação | **Em uso** | Em espera (exige Google Workspace, ver DECISOES) |
 | Custo | Grátis | Google Cloud grátis neste uso; Railway conforme o plano |
-| Guia | [docs/instalar-apps-script.md](docs/instalar-apps-script.md) | [docs/instalar-railway.md](docs/instalar-railway.md) |
+| Guia | [fechar links](docs/instalar-fechar-links.md) (link da equipe) · [verificação só leitura](docs/instalar-apps-script.md) | [docs/instalar-railway.md](docs/instalar-railway.md) |
 
 ## Para quem desenvolve (pessoas ou agentes de IA)
 
@@ -52,7 +52,7 @@ Leia **[AGENTS.md](AGENTS.md)** antes de mudar qualquer coisa. Resumo:
 
 ```bash
 npm install
-npm run montar   # gera apps-script/Index.html e web/public/index.html a partir de src/
+npm run montar   # gera apps-script/, apps-script-fechar/ e web/public/ (Index.html) a partir de src/
 npm run testar
 ```
 

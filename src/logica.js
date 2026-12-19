@@ -222,21 +222,29 @@ function ordemArvore(lista) {
   return saida;
 }
 
-function contarDentro(id) {
-  var n = 0;
+// Quantos itens da lista estão dentro de cada pasta (em qualquer nível). Calculado uma vez por desenho.
+function contagensDentro() {
+  var mapa = {};
+  arquivos.forEach(function (a) { if (a.id) mapa[a.id] = a; });
+  var cont = {};
   arquivos.forEach(function (a) {
+    var vistos = {};
     var atual = a;
     for (var k = 0; k < 30 && atual && atual.pais && atual.pais.length; k++) {
-      if (atual.pais[0] === id) { n++; break; }
-      atual = porId(atual.pais[0]);
+      var paiId = atual.pais[0];
+      if (vistos[paiId] || !mapa[paiId]) break;
+      vistos[paiId] = true;
+      cont[paiId] = (cont[paiId] || 0) + 1;
+      atual = mapa[paiId];
     }
   });
-  return n;
+  return cont;
 }
 
 function desenhar() {
   atualizarNumeros();
   var linhasOrdem = emArvore() ? ordemArvore(visiveis()) : visiveis().map(function (a) { return { a: a, nivel: 0 }; });
+  var dentro = emArvore() ? contagensDentro() : {};
   var html = linhasOrdem.map(function (item) {
     var a = item.a;
     var nivel = Math.min(item.nivel, 8);
@@ -247,7 +255,7 @@ function desenhar() {
       var pasta = a.viaPasta !== '?' ? porId(a.viaPasta) : null;
       // Na árvore a pasta já está logo acima; o atalho só ajuda na lista plana (busca ou filtro).
       if (MODO_FECHAR && !emArvore() && pasta && !pasta.viaPasta && ID_SEGURO.test(pasta.id)) {
-        tags += '<button type="button" class="sec" style="padding:2px 10px;font-size:12px" ' +
+        tags += '<button type="button" class="sec" style="padding:4px 12px;min-height:24px;font-size:12px" ' +
           'onclick="selecionarPasta(\'' + pasta.id + '\')">Selecionar a pasta</button>';
       }
     }
@@ -264,7 +272,7 @@ function desenhar() {
         '<a href="' + esc(a.link) + '" target="_blank" rel="noopener">' + esc(a.nome) +
         '<span class="sr-only"> (abre em nova aba)</span></a>' +
         (ehPasta(a) && emArvore() ? (function () {
-          var n = contarDentro(a.id);
+          var n = dentro[a.id] || 0;
           return n ? ' <span style="color:var(--suave);font-size:12px;white-space:nowrap">· ' + n + (n === 1 ? ' item dentro' : ' itens dentro') + '</span>' : '';
         })() : '') +
         '<br>' + tags + '</td>' +
@@ -296,7 +304,7 @@ function ehPasta(a) { return a.tipo === PASTA; }
 // viaPasta = id dessa pasta; '?' = herdado de uma pasta que não está na lista; null = link próprio.
 function ligarPastas() {
   var mapa = {};
-  arquivos.forEach(function (a) { mapa[a.id] = a; });
+  arquivos.forEach(function (a) { if (a.id) mapa[a.id] = a; });
   arquivos.forEach(function (a) {
     a.viaPasta = null;
     a.fechadoPelaPasta = false;
@@ -602,7 +610,7 @@ function avisosDeHeranca(herdados) {
       msg = quem + ' por causa da pasta <b>“' + esc(o.nome) + '”</b>. Feche a pasta e ' +
         (qtd === 1 ? 'ele fecha junto.' : 'eles fecham juntos.');
       if (naLista && !naLista.fechado && !naLista.viaPasta && ID_SEGURO.test(o.id)) {
-        msg += ' <button type="button" class="sec" style="padding:2px 10px;font-size:12px" onclick="selecionarPasta(\'' +
+        msg += ' <button type="button" class="sec" style="padding:4px 12px;min-height:24px;font-size:12px" onclick="selecionarPasta(\'' +
           o.id + '\')">Selecionar a pasta</button>';
       } else if (o.link && /^https:\/\/drive\.google\.com\//.test(o.link)) {
         msg += ' <a href="' + esc(o.link) + '" target="_blank" rel="noopener">Abrir a pasta no Drive<span class="sr-only"> (abre em nova aba)</span></a>';

@@ -273,3 +273,12 @@ test('árvore: em "Todos" sem busca, cada pasta aparece com o que está dentro, 
   d.getElementById('busca').value = ''; w.desenhar();
   assert.equal(recuo('arq1'), '64px');
 });
+
+test('limpeza #20: botão "Selecionar a pasta" com alvo de toque de pelo menos 24px', async () => {
+  const w = carregar({ quemSouEu: () => ({}), buscarPagina: (c) => ({ arquivos: c === 'link' ? json(LISTA) : [], proxima: null }) });
+  const d = w.document;
+  w.verificar(); await esperar();
+  d.getElementById('busca').value = 'IRPF'; w.desenhar();
+  const b = [...d.querySelectorAll('#linhas button')].find((x) => /Selecionar a pasta/.test(x.textContent));
+  assert.match(b.getAttribute('style'), /min-height:24px/);
+});

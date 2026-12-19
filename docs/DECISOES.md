@@ -6,7 +6,8 @@ Formato: data, quem decidiu, decisão, motivo.
 ## 2026-12-19: Renan: o app de fechar links passa a ser o único link divulgado à equipe
 - **Decisão:** a equipe recebe só o link do app `apps-script-fechar/`, que lista os links abertos e
   permite fechar os marcados. A página de verificação (`apps-script/`, só leitura) continua no
-  repositório e publicada, mas deixa de ser divulgada. A versão Web segue em espera.
+  repositório, mas **não está publicada**: o Renan colocou o app de fechar no projeto Apps Script
+  que antes servia a verificação, para manter o mesmo link. A versão Web segue em espera.
 - **Motivo:** o Renan prefere uma ferramenta só, que já resolve o problema, em vez de verificar
   num lugar e fechar em outro.
 - **Consequências aceitas:** todo mundo autoriza o escopo `drive` ("ver, editar, criar e excluir")

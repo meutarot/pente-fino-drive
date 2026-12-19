@@ -11,7 +11,7 @@ Este arquivo vale para **qualquer agente** que trabalhe neste repositório.
 
 **O link divulgado à equipe é o do app de fechar (`apps-script-fechar/`)**, que lista e fecha os
 arquivos marcados (decisão de 19/12/2026 em `docs/DECISOES.md`). A página de verificação só leitura
-(`apps-script/`, `web/`) continua mantida, mas não é divulgada.
+(`apps-script/`, `web/`) continua mantida no repositório, mas não está publicada.
 
 Público: pessoas **não técnicas**. Todo texto da interface em português do Brasil, simples e direto.
 

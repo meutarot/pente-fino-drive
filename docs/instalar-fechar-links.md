@@ -1,7 +1,13 @@
 # Instalar o "Pente fino: fechar links" (o link que vai para a equipe)
 
 > **Este é o app divulgado à equipe** (decisão de 19/12/2026). Ele lista os links abertos e fecha
-> os que a pessoa marcar. A página de verificação só leitura continua existindo, mas não é divulgada.
+> os que a pessoa marcar. A página de verificação só leitura continua no repositório, mas não está
+> publicada.
+>
+> **Já tem um projeto da verificação publicado e com o link nas mãos da equipe?** Dá para colar estes
+> 3 arquivos nele, por cima, e publicar uma **Nova versão** em *Gerenciar implantações*. O link
+> continua o mesmo, e quem já tinha autorizado vê o pedido de permissão de novo, agora maior.
+> Foi o que o Renan fez em 19/12/2026.
 
 Este app fica **separado** da página de verificação. Ele pede a permissão completa do Drive
 (o Google mostra "ver, editar, criar e excluir todos os seus arquivos"), porque é a única que deixa

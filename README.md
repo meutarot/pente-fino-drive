@@ -7,7 +7,7 @@ Para quem usa: abrir o link, entrar com a conta Google, clicar em **"Listar meus
 marcar o que não precisa ficar aberto e confirmar **"Mudar para Restrito"** (com opção de desfazer).
 
 O link divulgado à equipe é o do app **"Pente fino: fechar links"** ([guia](docs/instalar-fechar-links.md)).
-A página de verificação só leitura continua existindo para quem quiser apenas conferir.
+A página de verificação só leitura continua no repositório, mas não está publicada.
 
 A página mostra:
 - quantos arquivos estão abertos, separando "públicos na web" e "qualquer pessoa com o link";

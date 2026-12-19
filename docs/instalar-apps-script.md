@@ -1,6 +1,7 @@
 # Instalar a versão Apps Script (verificação, só leitura)
 
-> Esta página **não é o link divulgado à equipe** desde 19/12/2026. Veja `docs/instalar-fechar-links.md`.
+> Esta página **não é o link divulgado à equipe** desde 19/12/2026 e não está publicada. Veja
+> `docs/instalar-fechar-links.md`.
 
 Quem instala faz isso uma vez só. Depois, é só mandar o link para a equipe.
 
@@ -40,8 +41,9 @@ Quem instala faz isso uma vez só. Depois, é só mandar o link para a equipe.
 
 ## 5. Testar e compartilhar
 1. Abra o link, clique em **Verificar meu Drive** e confira o resultado com a sua conta.
-2. Esta página não é mais divulgada à equipe (ver `docs/DECISOES.md`, 19/12/2026). Ela continua
-   útil para quem quiser só conferir, sem dar a permissão maior.
+2. Esta página não é mais divulgada à equipe (ver `docs/DECISOES.md`, 19/12/2026). Se um dia for
+   útil oferecer uma opção só de conferir, sem a permissão maior, ela pode ser publicada de novo
+   num projeto próprio.
 
 ## Atualizar depois de uma mudança no repositório
 1. Cole os arquivos novos por cima dos antigos e salve.

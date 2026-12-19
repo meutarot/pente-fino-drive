@@ -6,12 +6,15 @@
 <base target="_top">
 <style>
   :root {
-    --tinta: #1c1b19; --suave: #6b675f; --linha: #e4e0d8; --fundo: #faf8f4;
+    --tinta: #1c1b19; --suave: #6b675f; --linha: #e4e0d8; --borda-controle: #767167; --fundo: #faf8f4;
     --cartao: #ffffff; --alerta: #b3261e; --alerta-fundo: #fdecea;
     --atencao: #8a5a00; --atencao-fundo: #fff4dc; --ok: #1e6b3a; --ok-fundo: #e6f4ea;
-    --acao: #1c1b19;
+    --acao: #1c1b19; --foco: #0b57d0;
   }
   * { box-sizing: border-box; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+  td a, td input[type=checkbox], th input[type=checkbox] { scroll-margin-top: 84px; }
   body { margin: 0; font-family: "Google Sans", Roboto, Arial, sans-serif; color: var(--tinta); background: var(--fundo); }
   main { max-width: 1080px; margin: 0 auto; padding: 40px 24px 64px; }
   h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
@@ -33,8 +36,10 @@
   .num.vermelho b { color: var(--alerta); }
   .vazio { background: var(--ok-fundo); color: var(--ok); border-radius: 12px; padding: 20px; font-weight: 500; }
   .filtros { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
-  .filtros input { font: inherit; padding: 9px 14px; border: 1px solid var(--linha); border-radius: 999px; min-width: 240px; background: #fff; }
-  .chip { font-size: 13px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--linha); background: #fff; color: var(--tinta); font-weight: 500; }
+  .filtros input { font: inherit; padding: 9px 14px; border: 1px solid var(--borda-controle); border-radius: 999px; flex: 1 1 220px; min-width: 0; max-width: 100%; background: #fff; color: var(--tinta); }
+  .filtros input::placeholder { color: var(--suave); opacity: 1; }
+  .grupos-filtro { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { font-size: 13px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--borda-controle); background: #fff; color: var(--tinta); font-weight: 500; }
   .chip.ativo { background: var(--tinta); color: #fff; border-color: var(--tinta); }
   .tabela { overflow-x: auto; background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
@@ -60,13 +65,13 @@
   button.perigo { background: var(--alerta); border-color: var(--alerta); }
   .feito { background: var(--ok-fundo); color: var(--ok); border-radius: 12px; padding: 14px 18px; margin-bottom: 12px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
   .feito button { padding: 6px 14px; }
-  .col-sel { width: 36px; }
-  td input[type=checkbox], th input[type=checkbox] { width: 18px; height: 18px; cursor: pointer; }
+  .col-sel { width: 44px; }
+  td input[type=checkbox], th input[type=checkbox] { width: 24px; height: 24px; cursor: pointer; accent-color: var(--acao); }
   tr.fechado td { color: var(--suave); }
   .t-fechado { background: var(--ok-fundo); color: var(--ok); font-weight: 600; }
   .fundo-modal { position: fixed; inset: 0; background: rgba(28,27,25,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
   .modal { background: #fff; border-radius: 16px; max-width: 560px; width: 100%; padding: 24px; max-height: 85vh; display: flex; flex-direction: column; }
-  .modal h3 { margin: 0 0 8px; font-size: 20px; }
+  .modal h2 { margin: 0 0 8px; font-size: 20px; }
   .modal ul { margin: 8px 0 16px; padding-left: 20px; overflow-y: auto; max-height: 40vh; line-height: 1.6; font-size: 14px; }
   .modal .botoes { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
   /* Precisa ficar por último: esconde qualquer elemento, mesmo os que têm display próprio. */
@@ -74,7 +79,7 @@
 </style>
 </head>
 <body>
-<main>
+<main id="conteudo">
   <h1 id="titulo">Pente fino: links abertos no meu Drive</h1>
   <p class="sub" id="subtitulo">Esta página procura, nos arquivos que <b>você é dono</b>, quais estão abertos para
     <b>qualquer pessoa com o link</b> ou <b>públicos na web</b>. Assim você decide o que fechar.</p>
@@ -87,13 +92,13 @@
   </div>
 
   <div class="acoes">
-    <button id="btnVerificar" onclick="verificar()">Verificar meu Drive</button>
-    <span id="status"></span>
+    <button id="btnVerificar" type="button" onclick="verificar()">Verificar meu Drive</button>
+    <span id="status" role="status" aria-live="polite"></span>
   </div>
 
-  <div id="erro" class="erro oculto"></div>
+  <div id="erro" class="erro oculto" role="alert"></div>
 
-  <section id="resultado" class="oculto">
+  <section id="resultado" class="oculto" aria-label="Resultado da verificação">
     <div class="numeros">
       <div class="num"><b id="nTotal">0</b><span>arquivos com link aberto</span></div>
       <div class="num vermelho"><b id="nPub">0</b><span>públicos na web (aparecem em buscas)</span></div>
@@ -101,7 +106,7 @@
       <div class="num vermelho"><b id="nEditor">0</b><span>deixam qualquer pessoa EDITAR</span></div>
     </div>
 
-    <div id="semNada" class="vazio oculto" style="margin-top:16px">
+    <div id="semNada" class="vazio oculto" role="status" style="margin-top:16px">
       Tudo certo: nenhum arquivo seu está aberto para qualquer pessoa com o link.
     </div>
 
@@ -111,29 +116,33 @@
         <p style="margin:4px 0 0;font-size:14px">Existe uma segunda página que fecha os arquivos que você marcar,
           com confirmação antes e opção de desfazer. Ela pede uma permissão maior do Google (para poder mudar o
           compartilhamento). Se preferir, feche à mão pelo passo a passo no fim desta página.</p>
-        <a id="linkFechar" class="botao" href="#" target="_blank" rel="noopener">Abrir a página de fechar links</a>
+        <a id="linkFechar" class="botao" href="#" target="_blank" rel="noopener">Abrir a página de fechar links<span class="sr-only"> (abre em nova aba)</span></a>
       </div>
 
       <h2>Arquivos encontrados</h2>
       <p class="sub" style="font-size:14px">Os que merecem atenção primeiro aparecem no topo: quem dá permissão de
         <b>editor</b> a qualquer pessoa e os que, pelo nome, parecem ter dados sensíveis.</p>
       <div class="filtros">
+        <label for="busca" class="sr-only">Buscar arquivo pelo nome</label>
         <input id="busca" type="search" placeholder="Buscar pelo nome…" oninput="desenhar()">
-        <button class="chip ativo" data-f="todos" onclick="filtrar(this)">Todos</button>
-        <button class="chip" data-f="atencao" onclick="filtrar(this)">Atenção primeiro</button>
-        <button class="chip" data-f="editor" onclick="filtrar(this)">Editor</button>
-        <button class="chip" data-f="publico" onclick="filtrar(this)">Públicos na web</button>
-        <button class="sec" onclick="baixarCsv()" style="margin-left:auto">Baixar lista (CSV)</button>
+        <div class="grupos-filtro" role="group" aria-label="Filtrar arquivos">
+          <button type="button" class="chip ativo" data-f="todos" aria-pressed="true" onclick="filtrar(this)">Todos</button>
+          <button type="button" class="chip" data-f="atencao" aria-pressed="false" onclick="filtrar(this)">Atenção primeiro</button>
+          <button type="button" class="chip" data-f="editor" aria-pressed="false" onclick="filtrar(this)">Editor</button>
+          <button type="button" class="chip" data-f="publico" aria-pressed="false" onclick="filtrar(this)">Públicos na web</button>
+        </div>
+        <button type="button" class="sec" onclick="baixarCsv()" style="margin-left:auto">Baixar lista (CSV)</button>
       </div>
-      <div id="feito" class="feito oculto" role="status" aria-live="polite"></div>
+      <div id="feito" class="feito oculto" role="status" aria-live="polite" tabindex="-1"></div>
       <div id="barraFechar" class="barra-fechar oculto">
         <span id="contSel"><b>0</b> selecionados</span>
-        <button id="btnFechar" class="perigo" onclick="pedirConfirmacao()" disabled>Mudar para Restrito</button>
+        <button id="btnFechar" type="button" class="perigo" onclick="pedirConfirmacao()" disabled>Mudar para Restrito</button>
         <span style="font-size:13px;color:var(--atencao)">Nada muda até você confirmar.</span>
       </div>
-      <div class="tabela">
+      <div class="tabela" role="region" aria-label="Tabela de arquivos encontrados" tabindex="0">
         <table>
-          <thead><tr><th id="thSel" class="col-sel oculto"><input type="checkbox" id="selTodos" aria-label="Selecionar todos os arquivos visíveis" onchange="selecionarTodos(this.checked)"></th><th>Arquivo</th><th>Tipo</th><th>Quem acessa</th><th>Permissão</th><th>Modificado</th></tr></thead>
+          <caption class="sr-only">Lista de arquivos com link aberto no seu Google Drive</caption>
+          <thead><tr><th id="thSel" scope="col" class="col-sel oculto"><input type="checkbox" id="selTodos" aria-label="Selecionar todos os arquivos visíveis" onchange="selecionarTodos(this.checked)"></th><th scope="col">Arquivo</th><th scope="col">Tipo</th><th scope="col">Quem acessa</th><th scope="col">Permissão</th><th scope="col">Modificado</th></tr></thead>
           <tbody id="linhas"></tbody>
         </table>
       </div>
@@ -158,16 +167,16 @@
   </section>
 </main>
 
-<div id="confirmar" class="fundo-modal oculto" role="dialog" aria-modal="true" aria-labelledby="tituloConfirmar">
+<div id="confirmar" class="fundo-modal oculto" role="dialog" aria-modal="true" aria-labelledby="tituloConfirmar" aria-describedby="descConfirmar">
   <div class="modal">
-    <h3 id="tituloConfirmar">Mudar para Restrito?</h3>
-    <p style="font-size:14px;margin:0">Estes arquivos vão deixar de abrir para quem tem só o link. Pessoas e grupos
+    <h2 id="tituloConfirmar">Mudar para Restrito?</h2>
+    <p id="descConfirmar" style="font-size:14px;margin:0">Estes arquivos vão deixar de abrir para quem tem só o link. Pessoas e grupos
       adicionados pelo e-mail continuam com acesso. Se alguém de fora (cliente, fornecedor) depende do link,
       cancele e adicione a pessoa pelo e-mail antes.</p>
     <ul id="listaConfirmar"></ul>
     <div class="botoes">
-      <button class="sec" onclick="fecharConfirmacao()">Cancelar</button>
-      <button id="btnConfirmar" class="perigo" onclick="confirmarFechar()">Sim, mudar para Restrito</button>
+      <button id="btnCancelar" type="button" class="sec" onclick="fecharConfirmacao()">Cancelar</button>
+      <button id="btnConfirmar" type="button" class="perigo" onclick="confirmarFechar()">Sim, mudar para Restrito</button>
     </div>
   </div>
 </div>
@@ -276,7 +285,9 @@ function prepararModo() {
   $('thSel').classList.remove('oculto');
   $('barraFechar').classList.remove('oculto');
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !$('confirmar').classList.contains('oculto')) fecharConfirmacao();
+    if ($('confirmar').classList.contains('oculto')) return;
+    if (e.key === 'Escape') fecharConfirmacao();
+    else if (e.key === 'Tab') prenderFocoModal(e);
   });
 }
 
@@ -358,7 +369,11 @@ function atualizarNumeros() {
 
 function filtrar(btn) {
   filtroAtual = btn.getAttribute('data-f');
-  document.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('ativo', c === btn); });
+  document.querySelectorAll('.chip').forEach(function (c) {
+    var ativo = c === btn;
+    c.classList.toggle('ativo', ativo);
+    c.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+  });
   desenhar();
 }
 
@@ -386,7 +401,7 @@ function desenhar() {
         ' aria-label="Selecionar ' + esc(a.nome) + '" onchange="alternar(this)"></td>'
       : '';
     return '<tr' + (a.fechado ? ' class="fechado"' : '') + '>' + sel +
-      '<td><a href="' + esc(a.link) + '" target="_blank" rel="noopener">' + esc(a.nome) + '</a><br>' + tags + '</td>' +
+      '<td><a href="' + esc(a.link) + '" target="_blank" rel="noopener">' + esc(a.nome) + '<span class="sr-only"> (abre em nova aba)</span></a><br>' + tags + '</td>' +
       '<td>' + esc(tipoAmigavel(a.tipo)) + '</td>' +
       '<td>' + (a.fechado
         ? '<span class="tag t-fechado">Restrito</span>'
@@ -419,7 +434,11 @@ function atualizarBarra() {
   $('contSel').innerHTML = '<b>' + n + '</b> ' + (n === 1 ? 'selecionado' : 'selecionados');
   $('btnFechar').disabled = n === 0 || ocupado;
   var abertosVisiveis = visiveis().filter(function (a) { return !a.fechado; });
-  $('selTodos').checked = abertosVisiveis.length > 0 && abertosVisiveis.every(function (a) { return selecionados[a.id]; });
+  var marcados = abertosVisiveis.filter(function (a) { return selecionados[a.id]; }).length;
+  var todos = $('selTodos');
+  todos.disabled = abertosVisiveis.length === 0 || ocupado;
+  todos.checked = abertosVisiveis.length > 0 && marcados === abertosVisiveis.length;
+  todos.indeterminate = marcados > 0 && marcados < abertosVisiveis.length;
 }
 
 function alternar(caixa) {
@@ -436,6 +455,33 @@ function selecionarTodos(marcar) {
   desenhar();
 }
 
+function definirModalAberto(aberto) {
+  $('confirmar').classList.toggle('oculto', !aberto);
+  var main = $('conteudo');
+  if (main) {
+    if (aberto) main.setAttribute('aria-hidden', 'true');
+    else main.removeAttribute('aria-hidden');
+  }
+}
+
+function prenderFocoModal(e) {
+  var focaveis = Array.prototype.slice.call(
+    $('confirmar').querySelectorAll('button:not(:disabled), [href], input:not(:disabled), [tabindex]:not([tabindex="-1"])')
+  );
+  if (!focaveis.length) return;
+  var primeiro = focaveis[0];
+  var ultimo = focaveis[focaveis.length - 1];
+  if (e.shiftKey) {
+    if (document.activeElement === primeiro || !$('confirmar').contains(document.activeElement)) {
+      e.preventDefault();
+      ultimo.focus();
+    }
+  } else if (document.activeElement === ultimo || !$('confirmar').contains(document.activeElement)) {
+    e.preventDefault();
+    primeiro.focus();
+  }
+}
+
 function pedirConfirmacao() {
   var ids = idsSelecionados();
   if (!ids.length) return;
@@ -446,13 +492,13 @@ function pedirConfirmacao() {
     var a = porId(id);
     return '<li>' + esc(a.nome) + ' <span style="color:var(--suave)">(' + esc(tipoAmigavel(a.tipo)) + ')</span></li>';
   }).join('');
-  $('confirmar').classList.remove('oculto');
+  definirModalAberto(true);
   $('btnConfirmar').disabled = false;
   $('btnConfirmar').focus();
 }
 
 function fecharConfirmacao() {
-  $('confirmar').classList.add('oculto');
+  definirModalAberto(false);
   $('btnFechar').focus();
 }
 
@@ -485,7 +531,7 @@ function confirmarFechar() {
   if (ocupado) return;
   var ids = idsSelecionados();
   $('btnConfirmar').disabled = true;
-  $('confirmar').classList.add('oculto');
+  definirModalAberto(false);
   ultimoLote = [];
   var falhas = [];
   var fechados = 0;
@@ -516,7 +562,9 @@ function confirmarFechar() {
     mostrarFeito(fechados + (fechados === 1 ? ' link fechado agora.' : ' links fechados agora.'), falhas, ultimoLote.length > 0);
     desenhar();
     var bd = document.getElementById('btnDesfazer');
-    if (bd) bd.focus(); else $('btnFechar').focus();
+    if (bd) bd.focus();
+    else if (!$('btnFechar').disabled) $('btnFechar').focus();
+    else $('feito').focus();
   }
   emLotes(ids, api.fecharLinks, aoLote).then(function () { fim(null); }, fim);
 }
@@ -553,13 +601,17 @@ function desfazer() {
     mostrarFeito('Desfeito: ' + reabertos + (reabertos === 1 ? ' link voltou' : ' links voltaram') +
       ' a ficar aberto(s) como antes.', falhas, ultimoLote.length > 0);
     desenhar();
+    var bd = document.getElementById('btnDesfazer');
+    if (bd) bd.focus();
+    else if (!$('btnFechar').disabled) $('btnFechar').focus();
+    else $('feito').focus();
   }
   emLotes(itens, api.reabrirLinks, aoLote).then(function () { fim(null); }, fim);
 }
 
 function mostrarFeito(texto, falhas, podeDesfazer) {
   var html = '<span>' + esc(texto) + '</span>';
-  if (podeDesfazer) html += '<button id="btnDesfazer" class="sec" onclick="desfazer()">Desfazer</button>';
+  if (podeDesfazer) html += '<button id="btnDesfazer" type="button" class="sec" onclick="desfazer()">Desfazer</button>';
   if (falhas.length) {
     html += '<div style="flex-basis:100%;color:var(--alerta)">Não foi possível mudar: ' +
       falhas.map(esc).join('; ') + '</div>';

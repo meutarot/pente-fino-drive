@@ -358,3 +358,35 @@ test('revisão #6, detalhe: texto da garantia não fica colado', () => {
   const w = carregar('apps-script-fechar/Index.html', { quemSouEu: () => ({}), buscarPagina: () => ({ arquivos: [], proxima: null }) });
   assert.doesNotMatch(w.document.getElementById('garantia').textContent, /marcar\.Nada/);
 });
+
+test('mensagem certa quando fechar ou desfazer falha por inteiro (#11)', async () => {
+  const w = carregar('apps-script-fechar/Index.html', {
+    quemSouEu: () => ({ email: 'a@b.c' }),
+    buscarPagina: (c) => ({ arquivos: LISTA[c], proxima: null }),
+    fecharLinks: (ids) => ids.map((id) => ({ id, ok: true, anterior: { role: 'reader', allowFileDiscovery: false } })),
+    reabrirLinks: () => { throw new Error('Tempo esgotado'); }
+  });
+  const d = w.document;
+  w.verificar(); await esperar();
+  const cx = d.querySelector('#linhas input[data-id="' + ID_A + '"]');
+  cx.checked = true; w.alternar(cx);
+  w.pedirConfirmacao(); w.confirmarFechar(); await esperar();
+  assert.match(d.getElementById('feito').textContent, /^1 link fechado agora\./);
+  w.desfazer(); await esperar();
+  const feito = d.getElementById('feito').textContent;
+  assert.match(feito, /^Nada foi desfeito\./);
+  assert.doesNotMatch(feito, /Desfeito: 0/);
+  assert.match(feito, /Tempo esgotado/);
+  assert.ok(d.getElementById('btnDesfazer'), 'dá para tentar desfazer de novo');
+
+  const w2 = carregar('apps-script-fechar/Index.html', {
+    quemSouEu: () => ({ email: 'a@b.c' }),
+    buscarPagina: (c) => ({ arquivos: LISTA[c], proxima: null }),
+    fecharLinks: (ids) => ids.map((id) => ({ id, ok: false, erro: 'sem permissão' }))
+  });
+  w2.verificar(); await esperar();
+  const c2 = w2.document.querySelector('#linhas input[data-id="' + ID_A + '"]');
+  c2.checked = true; w2.alternar(c2);
+  w2.pedirConfirmacao(); w2.confirmarFechar(); await esperar();
+  assert.match(w2.document.getElementById('feito').textContent, /^Nenhum link foi fechado\..*sem permissão/);
+});

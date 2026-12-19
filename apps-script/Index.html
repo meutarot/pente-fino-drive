@@ -557,7 +557,10 @@ function confirmarFechar() {
         '"Fechado agora" continuam abertos e seguem marcados: tente de novo');
     }
     definirOcupado(false);
-    mostrarFeito(fechados + (fechados === 1 ? ' link fechado agora.' : ' links fechados agora.'), falhas, ultimoLote.length > 0);
+    var texto = fechados === 0 && falhas.length
+      ? 'Nenhum link foi fechado.'
+      : fechados + (fechados === 1 ? ' link fechado agora.' : ' links fechados agora.');
+    mostrarFeito(texto, falhas, ultimoLote.length > 0);
     desenhar();
     var bd = document.getElementById('btnDesfazer');
     if (bd) bd.focus();
@@ -596,8 +599,10 @@ function desfazer() {
     }
     // ultimoLote agora tem só o que não voltou (falha ou conexão caída): o Desfazer continua disponível para eles.
     definirOcupado(false);
-    mostrarFeito('Desfeito: ' + reabertos + (reabertos === 1 ? ' link voltou' : ' links voltaram') +
-      ' a ficar aberto(s) como antes.', falhas, ultimoLote.length > 0);
+    var texto = reabertos === 0 && falhas.length
+      ? 'Nada foi desfeito.'
+      : 'Desfeito: ' + reabertos + (reabertos === 1 ? ' link voltou a ficar aberto como antes.' : ' links voltaram a ficar abertos como antes.');
+    mostrarFeito(texto, falhas, ultimoLote.length > 0);
     desenhar();
     var bd = document.getElementById('btnDesfazer');
     if (bd) bd.focus();

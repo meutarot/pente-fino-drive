@@ -3,7 +3,11 @@
 Página para os colaboradores da Ateliê descobrirem quais arquivos **deles** no Google Drive estão
 abertos para **qualquer pessoa com o link** ou **públicos na web**, e decidirem o que fechar.
 
-Para quem usa, são três passos: abrir o link, entrar com a conta Google e clicar em **"Verificar meu Drive"**.
+Para quem usa: abrir o link, entrar com a conta Google, clicar em **"Listar meus links abertos"**,
+marcar o que não precisa ficar aberto e confirmar **"Mudar para Restrito"** (com opção de desfazer).
+
+O link divulgado à equipe é o do app **"Pente fino: fechar links"** ([guia](docs/instalar-fechar-links.md)).
+A página de verificação só leitura continua no repositório, mas não está publicada.
 
 A página mostra:
 - quantos arquivos estão abertos, separando "públicos na web" e "qualquer pessoa com o link";
@@ -11,12 +15,13 @@ A página mostra:
   na web e os que, pelo nome, parecem ter dados sensíveis (contrato, CPF, salário, senha, cliente, proposta…);
 - busca, filtros, um botão para baixar a lista em CSV e o passo a passo para fechar o link.
 
-## Fechar links pela ferramenta (opcional)
+## Fechar links pela ferramenta
 
-Quem quiser pode usar uma segunda página, **"Pente fino: fechar links"**, para marcar arquivos e mudar
-todos para **Restrito** de uma vez, com confirmação antes e botão de desfazer. Ela pede uma permissão
-maior do Google (para poder mudar o compartilhamento), por isso fica separada da verificação.
-Instalação: [docs/instalar-fechar-links.md](docs/instalar-fechar-links.md).
+O app **"Pente fino: fechar links"** (o link da equipe) marca arquivos e muda todos para **Restrito**
+de uma vez, com confirmação antes e botão de desfazer. Ele pede uma permissão maior do Google
+("ver, editar, criar e excluir"), porque é a única que deixa mudar compartilhamento. Na prática, ele
+só muda o que a pessoa marcar e confirmar. Instalação e mensagem para a equipe:
+[docs/instalar-fechar-links.md](docs/instalar-fechar-links.md).
 
 ## Segurança
 
@@ -39,7 +44,7 @@ o caminho é o administrador do Google Workspace usar os relatórios de exposiç
 | Configuração | Copiar 3 arquivos e publicar | Projeto no Google Cloud + deploy no Railway |
 | Situação | **Em uso** | Em espera (exige Google Workspace, ver DECISOES) |
 | Custo | Grátis | Google Cloud grátis neste uso; Railway conforme o plano |
-| Guia | [docs/instalar-apps-script.md](docs/instalar-apps-script.md) | [docs/instalar-railway.md](docs/instalar-railway.md) |
+| Guia | [fechar links](docs/instalar-fechar-links.md) (link da equipe) · [verificação só leitura](docs/instalar-apps-script.md) | [docs/instalar-railway.md](docs/instalar-railway.md) |
 
 ## Para quem desenvolve (pessoas ou agentes de IA)
 
@@ -47,7 +52,7 @@ Leia **[AGENTS.md](AGENTS.md)** antes de mudar qualquer coisa. Resumo:
 
 ```bash
 npm install
-npm run montar   # gera apps-script/Index.html e web/public/index.html a partir de src/
+npm run montar   # gera apps-script/, apps-script-fechar/ e web/public/ (Index.html) a partir de src/
 npm run testar
 ```
 

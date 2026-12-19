@@ -3,6 +3,17 @@
 Registro das decisões que mudam o rumo do projeto. A mais recente fica no topo.
 Formato: data, quem decidiu, decisão, motivo.
 
+## 2026-12-19: Renan: o app de fechar links passa a ser o único link divulgado à equipe
+- **Decisão:** a equipe recebe só o link do app `apps-script-fechar/`, que lista os links abertos e
+  permite fechar os marcados. A página de verificação (`apps-script/`, só leitura) continua no
+  repositório e publicada, mas deixa de ser divulgada. A versão Web segue em espera.
+- **Motivo:** o Renan prefere uma ferramenta só, que já resolve o problema, em vez de verificar
+  num lugar e fechar em outro.
+- **Consequências aceitas:** todo mundo autoriza o escopo `drive` ("ver, editar, criar e excluir")
+  no primeiro acesso, inclusive quem só quer conferir. A mensagem para a equipe **não pode** dizer
+  que a ferramenta "só lê" ou "não muda nada": ela explica que só muda o que a pessoa marcar e
+  confirmar. As regras de segurança do app de fechar (regra 1 do `AGENTS.md`) continuam valendo.
+
 ## 2026-12-18: Renan: função opcional para fechar links, num app separado
 - **Decisão (Issue #5):** criar o app `apps-script-fechar/`, que muda para Restrito os arquivos que a
   pessoa marcar, com confirmação que lista os arquivos e opção de desfazer. Ele usa o escopo `drive`

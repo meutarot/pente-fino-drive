@@ -1,4 +1,6 @@
-# Instalar a versão Apps Script
+# Instalar a versão Apps Script (verificação, só leitura)
+
+> Esta página **não é o link divulgado à equipe** desde 19/12/2026. Veja `docs/instalar-fechar-links.md`.
 
 Quem instala faz isso uma vez só. Depois, é só mandar o link para a equipe.
 
@@ -38,7 +40,8 @@ Quem instala faz isso uma vez só. Depois, é só mandar o link para a equipe.
 
 ## 5. Testar e compartilhar
 1. Abra o link, clique em **Verificar meu Drive** e confira o resultado com a sua conta.
-2. Mande o link para a equipe **junto com a explicação do aviso** (modelo abaixo).
+2. Esta página não é mais divulgada à equipe (ver `docs/DECISOES.md`, 19/12/2026). Ela continua
+   útil para quem quiser só conferir, sem dar a permissão maior.
 
 ## Atualizar depois de uma mudança no repositório
 1. Cole os arquivos novos por cima dos antigos e salve.
@@ -59,13 +62,7 @@ na lista de escopos **restritos** do Google. Sem Google Workspace, não existe a
 que dispensa o aviso, e remover o aviso exigiria a verificação de escopo restrito do Google
 (com avaliação de segurança), que é pesada demais para uma ferramenta interna.
 
-O aviso aparece **uma vez por pessoa**. Modelo de mensagem para a equipe:
+O aviso aparece **uma vez por pessoa**.
 
-> Oi, pessoal! Criei uma página que mostra quais arquivos do **seu** Google Drive estão abertos
-> para "qualquer pessoa com o link". Leva 1 minuto: [LINK]
->
-> Na primeira vez, o Google mostra um aviso vermelho dizendo que o app não foi verificado
-> (print abaixo). É esperado: o app é interno, fui eu que criei, e ele **só lê** nome e
-> compartilhamento dos arquivos. Ele não abre o conteúdo, não muda nada e ninguém além de você
-> vê o resultado. Para seguir, clique em **"Acessar Pente fino links abertos (não seguro)"**
-> e depois em **Permitir**. Na página, clique em **"Verificar meu Drive"**.
+> **Desde 19/12/2026, a equipe recebe o link do app de fechar**, não o desta página. A mensagem
+> para a equipe está em `docs/instalar-fechar-links.md`.

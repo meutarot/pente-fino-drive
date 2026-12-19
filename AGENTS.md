@@ -9,6 +9,10 @@ Este arquivo vale para **qualquer agente** que trabalhe neste repositório.
 (@ateliemedia.ag) abre, entra com a conta Google e vê quais arquivos **dele** estão
 "Públicos na web" ou com "Qualquer pessoa com o link". Assim ele decide o que fechar.
 
+**O link divulgado à equipe é o do app de fechar (`apps-script-fechar/`)**, que lista e fecha os
+arquivos marcados (decisão de 19/12/2026 em `docs/DECISOES.md`). A página de verificação só leitura
+(`apps-script/`, `web/`) continua mantida, mas não é divulgada.
+
 Público: pessoas **não técnicas**. Todo texto da interface em português do Brasil, simples e direto.
 
 Dono do projeto e quem aprova mudanças: **Renan Pocahy** (renan.pocahy@ateliemedia.ag).

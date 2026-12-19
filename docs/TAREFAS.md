@@ -6,8 +6,9 @@ reserva comentando `[Agente] Pegando esta tarefa, branch <agente>/<assunto>`. O 
 `Closes #N` e move o item para "Feito" ao concluir.
 
 ## A fazer
-- [ ] **Testar com 2 ou 3 colegas** (Renan): mandar o link com a mensagem-modelo de
-      `docs/instalar-apps-script.md` e anotar o que confundiu, principalmente no aviso.
+- [ ] **Testar com 2 ou 3 colegas** (Renan): mandar o link do **app de fechar** com a
+      mensagem-modelo de `docs/instalar-fechar-links.md` e anotar o que confundiu, principalmente
+      no aviso e no pedido de permissão do Drive.
 - [ ] **Publicar no Railway**: em espera. Sem Workspace, a versão Web teria o mesmo aviso
       e o modo "Teste" (ver `docs/DECISOES.md`).
 - [ ] **Incluir "qualquer pessoa da Ateliê com o link"** (`domainWithLink` / `domainCanFind`) como

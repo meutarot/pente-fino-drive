@@ -1,4 +1,7 @@
-# Instalar o app opcional "Pente fino: fechar links"
+# Instalar o "Pente fino: fechar links" (o link que vai para a equipe)
+
+> **Este é o app divulgado à equipe** (decisão de 19/12/2026). Ele lista os links abertos e fecha
+> os que a pessoa marcar. A página de verificação só leitura continua existindo, mas não é divulgada.
 
 Este app fica **separado** da página de verificação. Ele pede a permissão completa do Drive
 (o Google mostra "ver, editar, criar e excluir todos os seus arquivos"), porque é a única que deixa
@@ -46,6 +49,27 @@ const URL_FECHAR = 'https://script.google.com/macros/s/.../exec';
 Salve e publique uma nova versão da verificação (**Implantar** > **Gerenciar implantações** > lápis >
 **Nova versão**). A página de verificação passa a mostrar, quando há arquivos abertos, um quadro com
 o botão **"Abrir a página de fechar links"**.
+
+## Mensagem para a equipe
+
+Mande o link do app (o que termina em `/exec`) junto com esta mensagem e um print da tela vermelha
+de "app não verificado":
+
+> Oi, pessoal! Criei uma ferramenta que mostra quais arquivos do **seu** Google Drive estão
+> abertos para "qualquer pessoa com o link" e deixa fechar os que você marcar. Leva 1 minuto: [LINK]
+>
+> Na primeira vez, o Google mostra um aviso vermelho dizendo que o app não foi verificado
+> (print abaixo). É esperado: o app é interno e fui eu que criei. Clique em **"Acessar Pente fino
+> fechar links (não seguro)"** e depois em **Permitir**.
+>
+> O Google vai pedir permissão para "ver, editar, criar e excluir" arquivos do Drive. É a única
+> permissão que ele oferece para mudar compartilhamento. Na prática, a ferramenta **só lista** os
+> seus links abertos e **só muda para Restrito o que você marcar e confirmar**. Dá para desfazer
+> logo depois. Ela não abre o conteúdo, não apaga arquivos, não mexe em quem você adicionou pelo
+> e-mail, e ninguém além de você vê o resultado.
+>
+> Na página, clique em **"Listar meus links abertos"**. Antes de fechar um link, confira se nenhum
+> cliente ou fornecedor depende dele.
 
 ## O que o app faz e não faz
 - Só mexe em arquivos que **você é dono**. O servidor confere isso de novo antes de cada mudança.

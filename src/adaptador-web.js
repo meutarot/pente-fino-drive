@@ -8,7 +8,8 @@ var api = (function () {
     publico: "'me' in owners and trashed = false and visibility = 'anyoneCanFind'",
     link: "'me' in owners and trashed = false and visibility = 'anyoneWithLink'"
   };
-  var CAMPOS = 'nextPageToken, files(id,name,mimeType,webViewLink,modifiedTime,permissions(type,role))';
+  var CAMPOS = 'nextPageToken, files(id,name,mimeType,webViewLink,modifiedTime,parents,' +
+    'permissions(type,role,permissionDetails(inherited)))';
   var cfg = window.PENTE_FINO_CONFIG || {};
   var token = null;
   var validade = 0;
@@ -75,7 +76,10 @@ var api = (function () {
       return garantirToken().then(function () { return drive('files', params); }).then(function (r) {
         var lista = (r.files || []).map(function (f) {
           var aberto = (f.permissions || []).filter(function (p) { return p.type === 'anyone'; })[0];
-          return { id: f.id, nome: f.name, tipo: f.mimeType, link: f.webViewLink, modificado: f.modifiedTime, papel: aberto ? aberto.role : '' };
+          var det = aberto && aberto.permissionDetails;
+          var herdado = det && det.length ? det.every(function (x) { return x.inherited === true; }) : null;
+          return { id: f.id, nome: f.name, tipo: f.mimeType, link: f.webViewLink, modificado: f.modifiedTime,
+            papel: aberto ? aberto.role : '', pais: f.parents || [], herdado: herdado };
         });
         return { arquivos: lista, proxima: r.nextPageToken || null };
       });

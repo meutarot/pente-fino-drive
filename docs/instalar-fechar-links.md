@@ -84,3 +84,7 @@ de "app não verificado":
 - Não abre o conteúdo, não apaga arquivos e não guarda nada fora da página.
 - O **Desfazer** vale até você fechar ou recarregar a página.
 - Fechar o link de uma **pasta** não fecha os arquivos dentro dela que tenham link próprio.
+- **Itens dentro de uma pasta aberta herdam o link dela.** O Google não deixa fechar essa herança item
+  por item, só na pasta de origem. A ferramenta mostra "Aberto pela pasta X", não deixa marcar esses
+  itens e oferece **Selecionar a pasta**. Se a pasta de origem for de outra pessoa, ela mostra quem é o
+  dono: só o dono fecha, ou você move os seus itens para uma pasta sua.

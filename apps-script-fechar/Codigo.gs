@@ -33,6 +33,16 @@ const CONSULTAS = {
   link: "'me' in owners and trashed = false and visibility = 'anyoneWithLink'"
 };
 
+/**
+ * O link "qualquer pessoa" deste item vem de uma pasta acima?
+ * true = só herdado; false = está no próprio item; null = o Drive não informou.
+ */
+function herancaDe(permissao) {
+  const d = permissao && permissao.permissionDetails;
+  if (!d || !d.length) return null;
+  return d.every(function (x) { return x.inherited === true; });
+}
+
 /** Igual à página de verificação: uma página de resultados de "publico" ou "link". */
 function buscarPagina(categoria, pageToken) {
   const q = CONSULTAS[categoria];
@@ -41,7 +51,8 @@ function buscarPagina(categoria, pageToken) {
     q: q,
     pageSize: 200,
     orderBy: 'modifiedTime desc',
-    fields: 'nextPageToken, files(id,name,mimeType,webViewLink,modifiedTime,permissions(type,role))'
+    fields: 'nextPageToken, files(id,name,mimeType,webViewLink,modifiedTime,parents,' +
+      'permissions(type,role,permissionDetails(inherited)))'
   };
   if (pageToken) args.pageToken = pageToken;
   const r = Drive.Files.list(args);
@@ -49,6 +60,8 @@ function buscarPagina(categoria, pageToken) {
     const aberto = (f.permissions || []).filter(function (p) { return p.type === 'anyone'; })[0];
     return {
       id: f.id,
+      pais: f.parents || [],
+      herdado: herancaDe(aberto),
       nome: f.name,
       tipo: f.mimeType,
       link: f.webViewLink,
@@ -69,7 +82,56 @@ function validarIds(ids) {
 
 /** Lê de novo o arquivo no servidor (não confia no que veio da página). */
 function lerArquivo(id) {
-  return Drive.Files.get(id, { fields: 'id,name,ownedByMe,permissions(id,type,role,allowFileDiscovery)' });
+  return Drive.Files.get(id, {
+    fields: 'id,name,ownedByMe,parents,permissions(id,type,role,allowFileDiscovery,permissionDetails(inherited))'
+  });
+}
+
+const PROFUNDIDADE_MAX = 20;
+
+/**
+ * Sobe pelas pastas acima do item até achar de onde vem o link "qualquer pessoa":
+ * a pasta mais alta, na cadeia, que ainda tem a permissão "anyone".
+ * Só lê. Devolve { id, nome, minha, dono, link } ou null se não der para descobrir.
+ * `cache` evita reler a mesma pasta quando vários arquivos estão nela.
+ */
+function acharOrigem(item, cache) {
+  let origem = null;
+  let primeiraDeOutro = null;
+  let pais = item.parents || [];
+  for (let n = 0; n < PROFUNDIDADE_MAX && pais.length; n++) {
+    const id = pais[0];
+    let pasta = cache[id];
+    if (pasta === undefined) {
+      try {
+        pasta = Drive.Files.get(id, {
+          fields: 'id,name,ownedByMe,parents,webViewLink,owners(displayName,emailAddress),permissions(type)'
+        });
+      } catch (e) {
+        pasta = null;
+      }
+      cache[id] = pasta;
+    }
+    if (!pasta) break;
+    const resumo = {
+      id: pasta.id,
+      nome: pasta.name,
+      minha: pasta.ownedByMe === true,
+      dono: pasta.owners && pasta.owners[0] ? (pasta.owners[0].displayName || pasta.owners[0].emailAddress || '') : '',
+      link: pasta.webViewLink || ''
+    };
+    if (!resumo.minha && !primeiraDeOutro) primeiraDeOutro = resumo;
+    const temAnyone = (pasta.permissions || []).some(function (x) { return x.type === 'anyone'; });
+    if (temAnyone) origem = resumo;
+    else if (pasta.permissions) break; // pasta sem link aberto: a origem já ficou para trás
+    pais = pasta.parents || [];
+  }
+  // Sem permissão para ver o compartilhamento da pasta (é de outra pessoa): aponta a primeira pasta de outro dono.
+  return origem || primeiraDeOutro;
+}
+
+function ehErroDeHeranca(e) {
+  return /inherited/i.test(String(e && e.message ? e.message : e));
 }
 
 /**
@@ -78,15 +140,20 @@ function lerArquivo(id) {
  */
 function fecharLinks(ids) {
   validarIds(ids);
+  const cache = {};
   return ids.map(function (id) {
+    let f = null;
     try {
-      const f = lerArquivo(id);
+      f = lerArquivo(id);
       if (!f.ownedByMe) return { id: id, ok: false, erro: 'você não é dono deste arquivo' };
       const p = (f.permissions || []).filter(function (x) { return x.type === 'anyone'; })[0];
       if (!p) return { id: id, ok: true, jaFechado: true };
+      // Link herdado de uma pasta acima: o Drive não deixa remover aqui. Nem tenta.
+      if (herancaDe(p) === true) return { id: id, ok: false, herdado: true, origem: acharOrigem(f, cache) };
       Drive.Permissions.remove(id, p.id);
       return { id: id, ok: true, anterior: { role: p.role, allowFileDiscovery: !!p.allowFileDiscovery } };
     } catch (e) {
+      if (f && ehErroDeHeranca(e)) return { id: id, ok: false, herdado: true, origem: acharOrigem(f, cache) };
       return { id: id, ok: false, erro: String(e && e.message ? e.message : e) };
     }
   });

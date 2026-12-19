@@ -26,6 +26,16 @@ function quemSouEu() {
     : { email: '', nome: '', urlFechar: URL_FECHAR };
 }
 
+/**
+ * O link "qualquer pessoa" deste item vem de uma pasta acima?
+ * true = só herdado; false = está no próprio item; null = o Drive não informou.
+ */
+function herancaDe(permissao) {
+  const d = permissao && permissao.permissionDetails;
+  if (!d || !d.length) return null;
+  return d.every(function (x) { return x.inherited === true; });
+}
+
 const CONSULTAS = {
   publico: "'me' in owners and trashed = false and visibility = 'anyoneCanFind'",
   link: "'me' in owners and trashed = false and visibility = 'anyoneWithLink'"
@@ -39,7 +49,8 @@ function buscarPagina(categoria, pageToken) {
     q: q,
     pageSize: 200,
     orderBy: 'modifiedTime desc',
-    fields: 'nextPageToken, files(id,name,mimeType,webViewLink,modifiedTime,permissions(type,role))'
+    fields: 'nextPageToken, files(id,name,mimeType,webViewLink,modifiedTime,parents,' +
+      'permissions(type,role,permissionDetails(inherited)))'
   };
   if (pageToken) args.pageToken = pageToken;
   const r = Drive.Files.list(args);
@@ -47,6 +58,8 @@ function buscarPagina(categoria, pageToken) {
     const aberto = (f.permissions || []).filter(function (p) { return p.type === 'anyone'; })[0];
     return {
       id: f.id,
+      pais: f.parents || [],
+      herdado: herancaDe(aberto),
       nome: f.name,
       tipo: f.mimeType,
       link: f.webViewLink,

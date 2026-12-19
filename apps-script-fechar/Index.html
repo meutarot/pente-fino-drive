@@ -5,73 +5,88 @@
 <meta charset="utf-8">
 <base target="_top">
 <style>
+  /* Tokens oficiais Atelier Media (tema Papel) — sem fontes, imagens ou scripts externos */
   :root {
-    --tinta: #1c1b19; --suave: #6b675f; --linha: #e4e0d8; --borda-controle: #767167; --fundo: #faf8f4;
-    --cartao: #ffffff; --alerta: #b3261e; --alerta-fundo: #fdecea;
-    --atencao: #8a5a00; --atencao-fundo: #fff4dc; --ok: #1e6b3a; --ok-fundo: #e6f4ea;
-    --acao: #1c1b19; --foco: #0b57d0;
+    --fundo: #f2eee5; --papel-escuro: #e9e3d6; --cartao: #ffffff;
+    --tinta: #0a0a0a; --suave: #66655f; --linha: #cdc9c0; --borda-controle: #66655f;
+    --marca-media: #6e6e73; --pessoa: #b5623a; --sistema: #2f7f7a;
+    --acao: #0a0a0a; --foco: #0a0a0a;
+    --alerta: #a8241c; --alerta-fundo: #fdecea;
+    --atencao: #864525; --atencao-fundo: #f7ebe4;
+    --ok: #205d59; --ok-fundo: #e6f1f0;
+    --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --font-cond: "HelveticaNeue-CondensedBold", "Helvetica Neue Condensed Bold", "Arial Narrow", "Helvetica Neue", sans-serif;
+    --font-mono: Menlo, Consolas, "DejaVu Sans Mono", monospace;
+    --raio-interface: 20px; --raio-pilula: 9999px;
   }
   * { box-sizing: border-box; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-  button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--foco); outline-offset: 2px; }
+  button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 2px solid var(--foco); outline-offset: 2px; }
   td a, td input[type=checkbox], th input[type=checkbox] { scroll-margin-top: 84px; }
-  body { margin: 0; font-family: "Google Sans", Roboto, Arial, sans-serif; color: var(--tinta); background: var(--fundo); }
-  main { max-width: 1080px; margin: 0 auto; padding: 40px 24px 64px; }
-  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; letter-spacing: -0.01em; }
-  h2 { font-size: 18px; margin: 36px 0 12px; }
+  body { margin: 0; font-family: var(--font-sans); color: var(--tinta); background: var(--fundo); }
+  main { max-width: 1080px; margin: 0 auto; padding: 32px 24px 64px; }
+  .topo-marca { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-bottom: 18px; margin-bottom: 28px; border-bottom: 1px solid var(--linha); }
+  .am-nome { font-family: var(--font-sans); font-size: 24px; letter-spacing: -0.035em; white-space: nowrap; line-height: 1; margin: 0; }
+  .am-nome b { font-weight: 700; color: var(--tinta); }
+  .am-nome span { font-weight: 300; color: var(--marca-media); margin-left: 0.2em; }
+  .rastro { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--suave); }
+  h1 { font-size: 32px; line-height: 1.12; font-weight: 700; margin: 0 0 10px; letter-spacing: -0.02em; }
+  h2 { font-size: 20px; line-height: 1.2; font-weight: 700; margin: 36px 0 12px; letter-spacing: -0.01em; }
   p { line-height: 1.55; margin: 0 0 12px; }
+  b, strong { font-weight: 700; }
   .sub { color: var(--suave); max-width: 680px; }
-  .conta { font-size: 14px; color: var(--suave); margin: 4px 0 24px; }
-  .garantia { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 16px 20px; max-width: 680px; font-size: 14px; }
+  .conta { font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.02em; color: var(--suave); margin: 4px 0 24px; }
+  .garantia { background: var(--cartao); border-radius: var(--raio-interface); padding: 20px 24px; max-width: 680px; font-size: 14px; }
   .garantia strong { display: block; margin-bottom: 4px; }
-  button { font: inherit; cursor: pointer; border-radius: 999px; border: 1px solid var(--acao); padding: 12px 22px; background: var(--acao); color: #fff; font-weight: 600; }
-  button.sec { background: transparent; color: var(--acao); padding: 8px 16px; font-weight: 500; }
+  button { font: inherit; cursor: pointer; border-radius: var(--raio-pilula); border: 1px solid var(--acao); padding: 11px 22px; background: var(--acao); color: var(--fundo); font-weight: 700; font-size: 15px; }
+  button.sec { background: transparent; color: var(--acao); padding: 8px 16px; font-weight: 500; font-size: 14px; }
   button:disabled { opacity: .5; cursor: default; }
-  .acoes { display: flex; gap: 12px; align-items: center; margin: 24px 0; flex-wrap: wrap; }
-  #status { color: var(--suave); font-size: 14px; }
-  .numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-top: 8px; }
-  .num { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 16px; }
-  .num b { display: block; font-size: 32px; line-height: 1.1; }
-  .num span { font-size: 13px; color: var(--suave); }
-  .num.vermelho b { color: var(--alerta); }
-  .vazio { background: var(--ok-fundo); color: var(--ok); border-radius: 12px; padding: 20px; font-weight: 500; }
-  .filtros { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
-  .filtros input { font: inherit; padding: 9px 14px; border: 1px solid var(--borda-controle); border-radius: 999px; flex: 1 1 220px; min-width: 0; max-width: 100%; background: #fff; color: var(--tinta); }
+  .acoes { display: flex; gap: 14px; align-items: center; margin: 24px 0; flex-wrap: wrap; }
+  #status { font-family: var(--font-mono); color: var(--suave); font-size: 12px; }
+  .numeros { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-top: 8px; }
+  .num { background: var(--cartao); border-radius: var(--raio-interface); padding: 18px 20px; }
+  .num b { display: block; font-family: var(--font-cond); font-stretch: condensed; font-size: 38px; line-height: 0.95; font-weight: 700; margin-bottom: 6px; }
+  .num span { display: block; font-size: 13px; color: var(--suave); line-height: 1.35; }
+  .num.vermelho b { color: var(--pessoa); }
+  .vazio { background: var(--ok-fundo); color: var(--ok); border-radius: var(--raio-interface); padding: 20px 24px; font-weight: 500; }
+  .filtros { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+  .filtros input { font: inherit; font-size: 14px; padding: 9px 16px; border: 1px solid var(--borda-controle); border-radius: var(--raio-pilula); flex: 1 1 220px; min-width: 0; max-width: 100%; background: var(--cartao); color: var(--tinta); }
   .filtros input::placeholder { color: var(--suave); opacity: 1; }
   .grupos-filtro { display: flex; gap: 8px; flex-wrap: wrap; }
-  .chip { font-size: 13px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--borda-controle); background: #fff; color: var(--tinta); font-weight: 500; }
-  .chip.ativo { background: var(--tinta); color: #fff; border-color: var(--tinta); }
-  .tabela { overflow-x: auto; background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; }
+  .chip { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; padding: 7px 14px; border-radius: var(--raio-pilula); border: 1px solid var(--borda-controle); background: var(--cartao); color: var(--tinta); font-weight: 500; }
+  .chip.ativo { background: var(--cartao); color: var(--tinta); border-color: var(--tinta); font-weight: 700; }
+  .chip.ativo::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--pessoa); flex: none; }
+  .tabela { overflow-x: auto; background: var(--cartao); border-radius: var(--raio-interface); padding: 4px 0; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--linha); vertical-align: top; }
-  th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--suave); font-weight: 600; background: #fcfbf8; }
+  th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--linha); vertical-align: top; }
+  th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); font-weight: 400; background: var(--cartao); border-bottom: 1px solid var(--tinta); padding: 14px 16px 12px; }
   tr:last-child td { border-bottom: 0; }
   td a { color: var(--tinta); font-weight: 500; }
-  .tag { display: inline-block; font-size: 12px; padding: 2px 9px; border-radius: 999px; white-space: nowrap; margin: 1px 4px 1px 0; }
-  .t-editor { background: var(--alerta-fundo); color: var(--alerta); font-weight: 600; }
+  .tag { display: inline-block; font-size: 12px; padding: 2px 10px; border-radius: var(--raio-pilula); white-space: nowrap; margin: 2px 4px 1px 0; }
+  .t-editor { background: var(--alerta-fundo); color: var(--alerta); font-weight: 700; }
   .t-sens { background: var(--atencao-fundo); color: var(--atencao); }
-  .t-pub { background: var(--alerta-fundo); color: var(--alerta); }
-  .t-link { background: #eef0f3; color: #3c4350; }
-  .t-papel { background: #f1efe9; color: var(--tinta); }
-  .data { color: var(--suave); white-space: nowrap; }
-  .como { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 18px 22px; }
+  .t-pub { background: var(--atencao-fundo); color: var(--atencao); font-weight: 600; }
+  .t-link { background: var(--papel-escuro); color: var(--tinta); }
+  .t-papel { background: var(--fundo); color: var(--tinta); }
+  .data { font-family: var(--font-mono); font-size: 12px; color: var(--suave); white-space: nowrap; }
+  .como { background: var(--cartao); border-radius: var(--raio-interface); padding: 20px 24px; }
   .como ol { margin: 8px 0 0; padding-left: 20px; line-height: 1.7; }
-  .limites { font-size: 13px; color: var(--suave); margin-top: 28px; max-width: 720px; }
-  .erro { background: var(--alerta-fundo); color: var(--alerta); border-radius: 12px; padding: 16px 20px; }
-  .ir-fechar { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 16px 20px; margin-top: 16px; }
-  .ir-fechar a.botao { display: inline-block; margin-top: 8px; text-decoration: none; border-radius: 999px; border: 1px solid var(--acao); padding: 8px 16px; color: var(--acao); font-weight: 500; }
-  .barra-fechar { position: sticky; top: 0; z-index: 2; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--atencao-fundo); border: 1px solid #f0d9a8; border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; }
-  .barra-fechar b { font-weight: 600; }
-  button.perigo { background: var(--alerta); border-color: var(--alerta); }
-  .feito { background: var(--ok-fundo); color: var(--ok); border-radius: 12px; padding: 14px 18px; margin-bottom: 12px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .limites { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.03em; color: var(--suave); margin-top: 28px; max-width: 720px; line-height: 1.6; }
+  .erro { background: var(--alerta-fundo); color: var(--alerta); border-radius: var(--raio-interface); padding: 16px 20px; }
+  .ir-fechar { background: var(--cartao); border-radius: var(--raio-interface); padding: 20px 24px; margin-top: 16px; }
+  .ir-fechar a.botao { display: inline-block; margin-top: 10px; text-decoration: none; border-radius: var(--raio-pilula); border: 1px solid var(--acao); padding: 8px 18px; color: var(--acao); font-weight: 500; font-size: 14px; }
+  .barra-fechar { position: sticky; top: 0; z-index: 2; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--papel-escuro); border: 1px solid var(--linha); border-radius: var(--raio-interface); padding: 12px 18px; margin-bottom: 12px; }
+  .barra-fechar b { font-weight: 700; }
+  button.perigo { background: var(--alerta); border-color: var(--alerta); color: #ffffff; }
+  .feito { background: var(--ok-fundo); color: var(--ok); border-radius: var(--raio-interface); padding: 14px 20px; margin-bottom: 12px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
   .feito.feito-erro { background: var(--alerta-fundo); color: var(--alerta); }
   .feito button { padding: 6px 14px; }
   .col-sel { width: 44px; }
   td input[type=checkbox], th input[type=checkbox] { width: 24px; height: 24px; cursor: pointer; accent-color: var(--acao); }
   tr.fechado td { color: var(--suave); }
-  .t-fechado { background: var(--ok-fundo); color: var(--ok); font-weight: 600; }
-  .fundo-modal { position: fixed; inset: 0; background: rgba(28,27,25,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
-  .modal { background: #fff; border-radius: 16px; max-width: 560px; width: 100%; padding: 24px; max-height: 85vh; display: flex; flex-direction: column; }
+  .t-fechado { background: var(--ok-fundo); color: var(--ok); font-weight: 700; }
+  .fundo-modal { position: fixed; inset: 0; background: rgba(23, 23, 21, .52); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+  .modal { background: var(--cartao); border-radius: var(--raio-interface); max-width: 560px; width: 100%; padding: 24px 28px; max-height: 85vh; display: flex; flex-direction: column; }
   .modal h2 { margin: 0 0 8px; font-size: 20px; }
   .modal ul { margin: 8px 0 16px; padding-left: 20px; overflow-y: auto; max-height: 40vh; line-height: 1.6; font-size: 14px; }
   .modal .botoes { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
@@ -81,6 +96,10 @@
 </head>
 <body>
 <main id="conteudo">
+  <header class="topo-marca">
+    <p class="am-nome" aria-label="Atelier Media"><b>atelier</b><span>media</span></p>
+    <span class="rastro">Ferramenta interna · Google Drive</span>
+  </header>
   <h1 id="titulo">Pente fino: links abertos no meu Drive</h1>
   <p class="sub" id="subtitulo">Esta página procura, nos arquivos que <b>você é dono</b>, quais estão abertos para
     <b>qualquer pessoa com o link</b> ou <b>públicos na web</b>. Assim você decide o que fechar.</p>
@@ -138,7 +157,7 @@
       <div id="barraFechar" class="barra-fechar oculto">
         <span id="contSel"><b>0</b> selecionados</span>
         <button id="btnFechar" type="button" class="perigo" onclick="pedirConfirmacao()" disabled>Mudar para Restrito</button>
-        <span style="font-size:13px;color:var(--atencao)">Nada muda até você confirmar.</span>
+        <span style="font-size:13px;color:var(--suave)">Nada muda até você confirmar.</span>
       </div>
       <div class="tabela" role="region" aria-label="Tabela de arquivos encontrados" tabindex="0">
         <table>

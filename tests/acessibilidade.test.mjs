@@ -46,6 +46,12 @@ test('a11y: semântica, rótulos, ARIA e foco visível nas 3 páginas geradas', 
     assert.equal(d.documentElement.getAttribute('lang'), 'pt-BR', arquivo + ': lang');
     assert.ok(d.querySelector('main#conteudo'), arquivo + ': landmark main#conteudo');
 
+    // Identidade visual Atelier Media (versão só o nome, sem recursos externos)
+    const marca = d.querySelector('main#conteudo header.topo-marca .am-nome');
+    assert.ok(marca, arquivo + ': marca atelier media dentro do main');
+    assert.equal(marca.getAttribute('aria-label'), 'Atelier Media', arquivo + ': aria-label da marca');
+    assert.equal(d.querySelectorAll('link[rel="stylesheet"], img').length, 0, arquivo + ': sem fontes/imagens externas');
+
     // Hierarquia de cabeçalhos: h1 único e sem pular níveis (sem h3/h4 órfãos)
     assert.equal(d.querySelectorAll('h1').length, 1, arquivo + ': h1 único');
     assert.equal(d.querySelectorAll('h3, h4, h5, h6').length, 0, arquivo + ': sem pulo de nível de heading');
@@ -101,24 +107,30 @@ test('a11y: contraste WCAG 2.2 AA (>= 4.5:1 texto, >= 3:1 controles e foco)', ()
   const paresTexto = [
     ['--tinta sobre --fundo', vars.tinta, vars.fundo],
     ['--tinta sobre --cartao', vars.tinta, vars.cartao],
+    ['--tinta sobre --papel-escuro', vars.tinta, vars['papel-escuro']],
     ['--suave sobre --fundo', vars.suave, vars.fundo],
     ['--suave sobre --cartao', vars.suave, vars.cartao],
+    ['--suave sobre --papel-escuro', vars.suave, vars['papel-escuro']],
+    ['--fundo sobre --acao (botão primário)', vars.fundo, vars.acao],
     ['--alerta sobre --alerta-fundo', vars.alerta, vars['alerta-fundo']],
     ['--alerta sobre --cartao', vars.alerta, vars.cartao],
     ['#ffffff sobre --alerta', '#ffffff', vars.alerta],
     ['--atencao sobre --atencao-fundo', vars.atencao, vars['atencao-fundo']],
     ['--ok sobre --ok-fundo', vars.ok, vars['ok-fundo']],
-    ['--alerta sobre --ok-fundo (falhas em #feito)', vars.alerta, vars['ok-fundo']]
+    ['--alerta sobre --ok-fundo (falhas em #feito)', vars.alerta, vars['ok-fundo']],
+    ['--sistema sobre --cartao', vars.sistema, vars.cartao]
   ];
   for (const [desc, a, b] of paresTexto) {
     assert.ok(contraste(a, b) >= 4.5, `${desc}: contraste ${contraste(a, b).toFixed(2)} < 4.5`);
   }
 
   const paresControles = [
+    ['--pessoa sobre --cartao (números grandes 38px bold)', vars.pessoa, vars.cartao],
     ['--borda-controle sobre --cartao', vars['borda-controle'], vars.cartao],
     ['--borda-controle sobre --fundo', vars['borda-controle'], vars.fundo],
     ['--foco sobre --cartao', vars.foco, vars.cartao],
     ['--foco sobre --fundo', vars.foco, vars.fundo],
+    ['--foco sobre --papel-escuro', vars.foco, vars['papel-escuro']],
     ['--foco sobre --atencao-fundo', vars.foco, vars['atencao-fundo']],
     ['--foco sobre --ok-fundo', vars.foco, vars['ok-fundo']],
     ['--foco sobre --alerta-fundo', vars.foco, vars['alerta-fundo']]

@@ -14,10 +14,11 @@ reserva comentando `[Agente] Pegando esta tarefa, branch <agente>/<assunto>`. O 
       categoria opcional, de menor prioridade. Precisa de decisão: mostrar sempre ou num filtro?
 - [ ] **Revisar a lista de palavras sensíveis** (`SENSIVEL` em `src/logica.js`) com a equipe,
       para reduzir falsos alarmes como "acesso" e "documento".
-- [ ] **Acessibilidade**: revisar contraste, navegação por teclado e leitores de tela (WCAG 2.2 AA).
 - [ ] **Identidade visual da Ateliê** na página (cores, fonte, logo), sem scripts externos novos.
 
 ## Feito
+- [x] Acessibilidade (WCAG 2.2 AA): contraste de controles/foco, trava de foco no modal,
+      regiões vivas, rótulos e tabela acessível, com testes automatizados (gemini, 2026-12-19, Issue #9)
 - [x] Publicar a versão Apps Script e testar com a conta do Renan: busca confirmada com um
       arquivo de teste (claude + Renan, 2026-12-18, Issue #3)
 - [x] Versão Apps Script e versão Web com a mesma interface, testes com dados falsos (claude, 2026-12-18)

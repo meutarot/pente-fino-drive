@@ -81,7 +81,9 @@ function prepararModo() {
   $('thSel').classList.remove('oculto');
   $('barraFechar').classList.remove('oculto');
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && !$('confirmar').classList.contains('oculto')) fecharConfirmacao();
+    if ($('confirmar').classList.contains('oculto')) return;
+    if (e.key === 'Escape') fecharConfirmacao();
+    else if (e.key === 'Tab') prenderFocoModal(e);
   });
 }
 
@@ -163,7 +165,11 @@ function atualizarNumeros() {
 
 function filtrar(btn) {
   filtroAtual = btn.getAttribute('data-f');
-  document.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('ativo', c === btn); });
+  document.querySelectorAll('.chip').forEach(function (c) {
+    var ativo = c === btn;
+    c.classList.toggle('ativo', ativo);
+    c.setAttribute('aria-pressed', ativo ? 'true' : 'false');
+  });
   desenhar();
 }
 
@@ -191,7 +197,7 @@ function desenhar() {
         ' aria-label="Selecionar ' + esc(a.nome) + '" onchange="alternar(this)"></td>'
       : '';
     return '<tr' + (a.fechado ? ' class="fechado"' : '') + '>' + sel +
-      '<td><a href="' + esc(a.link) + '" target="_blank" rel="noopener">' + esc(a.nome) + '</a><br>' + tags + '</td>' +
+      '<td><a href="' + esc(a.link) + '" target="_blank" rel="noopener">' + esc(a.nome) + '<span class="sr-only"> (abre em nova aba)</span></a><br>' + tags + '</td>' +
       '<td>' + esc(tipoAmigavel(a.tipo)) + '</td>' +
       '<td>' + (a.fechado
         ? '<span class="tag t-fechado">Restrito</span>'
@@ -224,7 +230,11 @@ function atualizarBarra() {
   $('contSel').innerHTML = '<b>' + n + '</b> ' + (n === 1 ? 'selecionado' : 'selecionados');
   $('btnFechar').disabled = n === 0 || ocupado;
   var abertosVisiveis = visiveis().filter(function (a) { return !a.fechado; });
-  $('selTodos').checked = abertosVisiveis.length > 0 && abertosVisiveis.every(function (a) { return selecionados[a.id]; });
+  var marcados = abertosVisiveis.filter(function (a) { return selecionados[a.id]; }).length;
+  var todos = $('selTodos');
+  todos.disabled = abertosVisiveis.length === 0 || ocupado;
+  todos.checked = abertosVisiveis.length > 0 && marcados === abertosVisiveis.length;
+  todos.indeterminate = marcados > 0 && marcados < abertosVisiveis.length;
 }
 
 function alternar(caixa) {
@@ -241,6 +251,33 @@ function selecionarTodos(marcar) {
   desenhar();
 }
 
+function definirModalAberto(aberto) {
+  $('confirmar').classList.toggle('oculto', !aberto);
+  var main = $('conteudo');
+  if (main) {
+    if (aberto) main.setAttribute('aria-hidden', 'true');
+    else main.removeAttribute('aria-hidden');
+  }
+}
+
+function prenderFocoModal(e) {
+  var focaveis = Array.prototype.slice.call(
+    $('confirmar').querySelectorAll('button:not(:disabled), [href], input:not(:disabled), [tabindex]:not([tabindex="-1"])')
+  );
+  if (!focaveis.length) return;
+  var primeiro = focaveis[0];
+  var ultimo = focaveis[focaveis.length - 1];
+  if (e.shiftKey) {
+    if (document.activeElement === primeiro || !$('confirmar').contains(document.activeElement)) {
+      e.preventDefault();
+      ultimo.focus();
+    }
+  } else if (document.activeElement === ultimo || !$('confirmar').contains(document.activeElement)) {
+    e.preventDefault();
+    primeiro.focus();
+  }
+}
+
 function pedirConfirmacao() {
   var ids = idsSelecionados();
   if (!ids.length) return;
@@ -251,13 +288,13 @@ function pedirConfirmacao() {
     var a = porId(id);
     return '<li>' + esc(a.nome) + ' <span style="color:var(--suave)">(' + esc(tipoAmigavel(a.tipo)) + ')</span></li>';
   }).join('');
-  $('confirmar').classList.remove('oculto');
+  definirModalAberto(true);
   $('btnConfirmar').disabled = false;
   $('btnConfirmar').focus();
 }
 
 function fecharConfirmacao() {
-  $('confirmar').classList.add('oculto');
+  definirModalAberto(false);
   $('btnFechar').focus();
 }
 
@@ -290,7 +327,7 @@ function confirmarFechar() {
   if (ocupado) return;
   var ids = idsSelecionados();
   $('btnConfirmar').disabled = true;
-  $('confirmar').classList.add('oculto');
+  definirModalAberto(false);
   ultimoLote = [];
   var falhas = [];
   var fechados = 0;
@@ -321,7 +358,9 @@ function confirmarFechar() {
     mostrarFeito(fechados + (fechados === 1 ? ' link fechado agora.' : ' links fechados agora.'), falhas, ultimoLote.length > 0);
     desenhar();
     var bd = document.getElementById('btnDesfazer');
-    if (bd) bd.focus(); else $('btnFechar').focus();
+    if (bd) bd.focus();
+    else if (!$('btnFechar').disabled) $('btnFechar').focus();
+    else $('feito').focus();
   }
   emLotes(ids, api.fecharLinks, aoLote).then(function () { fim(null); }, fim);
 }
@@ -358,13 +397,17 @@ function desfazer() {
     mostrarFeito('Desfeito: ' + reabertos + (reabertos === 1 ? ' link voltou' : ' links voltaram') +
       ' a ficar aberto(s) como antes.', falhas, ultimoLote.length > 0);
     desenhar();
+    var bd = document.getElementById('btnDesfazer');
+    if (bd) bd.focus();
+    else if (!$('btnFechar').disabled) $('btnFechar').focus();
+    else $('feito').focus();
   }
   emLotes(itens, api.reabrirLinks, aoLote).then(function () { fim(null); }, fim);
 }
 
 function mostrarFeito(texto, falhas, podeDesfazer) {
   var html = '<span>' + esc(texto) + '</span>';
-  if (podeDesfazer) html += '<button id="btnDesfazer" class="sec" onclick="desfazer()">Desfazer</button>';
+  if (podeDesfazer) html += '<button id="btnDesfazer" type="button" class="sec" onclick="desfazer()">Desfazer</button>';
   if (falhas.length) {
     html += '<div style="flex-basis:100%;color:var(--alerta)">Não foi possível mudar: ' +
       falhas.map(esc).join('; ') + '</div>';

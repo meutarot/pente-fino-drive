@@ -30,6 +30,7 @@ o caminho é o administrador do Google Workspace usar os relatórios de exposiç
 |---|---|---|
 | Onde fica | Google hospeda (`script.google.com/...`) | Railway (pode ter domínio próprio) |
 | Configuração | Copiar 3 arquivos e publicar | Projeto no Google Cloud + deploy no Railway |
+| Situação | **Em uso** | Em espera (exige Google Workspace, ver DECISOES) |
 | Custo | Grátis | Google Cloud grátis neste uso; Railway conforme o plano |
 | Guia | [docs/instalar-apps-script.md](docs/instalar-apps-script.md) | [docs/instalar-railway.md](docs/instalar-railway.md) |
 

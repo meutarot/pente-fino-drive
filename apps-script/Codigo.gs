@@ -7,6 +7,12 @@
  * Não consegue abrir o conteúdo, mudar compartilhamento nem apagar nada.
  */
 
+/**
+ * Endereço do app "Pente fino: fechar links" (pasta apps-script-fechar/), se ele estiver publicado.
+ * Cole aqui o URL que termina em /exec. Vazio = a página não mostra o atalho.
+ */
+const URL_FECHAR = '';
+
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('Index')
     .setTitle('Pente fino: links abertos no meu Drive')
@@ -16,8 +22,8 @@ function doGet() {
 function quemSouEu() {
   const about = Drive.About.get({ fields: 'user(emailAddress,displayName)' });
   return about && about.user
-    ? { email: about.user.emailAddress, nome: about.user.displayName }
-    : { email: '', nome: '' };
+    ? { email: about.user.emailAddress, nome: about.user.displayName, urlFechar: URL_FECHAR }
+    : { email: '', nome: '', urlFechar: URL_FECHAR };
 }
 
 const CONSULTAS = {
@@ -40,6 +46,7 @@ function buscarPagina(categoria, pageToken) {
   const arquivos = (r.files || []).map(function (f) {
     const aberto = (f.permissions || []).filter(function (p) { return p.type === 'anyone'; })[0];
     return {
+      id: f.id,
       nome: f.name,
       tipo: f.mimeType,
       link: f.webViewLink,

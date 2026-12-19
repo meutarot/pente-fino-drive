@@ -52,17 +52,34 @@
   .como ol { margin: 8px 0 0; padding-left: 20px; line-height: 1.7; }
   .limites { font-size: 13px; color: var(--suave); margin-top: 28px; max-width: 720px; }
   .erro { background: var(--alerta-fundo); color: var(--alerta); border-radius: 12px; padding: 16px 20px; }
-  .oculto { display: none; }
+  .ir-fechar { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px; padding: 16px 20px; margin-top: 16px; }
+  .ir-fechar a.botao { display: inline-block; margin-top: 8px; text-decoration: none; border-radius: 999px; border: 1px solid var(--acao); padding: 8px 16px; color: var(--acao); font-weight: 500; }
+  .barra-fechar { position: sticky; top: 0; z-index: 2; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; background: var(--atencao-fundo); border: 1px solid #f0d9a8; border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; }
+  .barra-fechar b { font-weight: 600; }
+  button.perigo { background: var(--alerta); border-color: var(--alerta); }
+  .feito { background: var(--ok-fundo); color: var(--ok); border-radius: 12px; padding: 14px 18px; margin-bottom: 12px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .feito button { padding: 6px 14px; }
+  .col-sel { width: 36px; }
+  td input[type=checkbox], th input[type=checkbox] { width: 18px; height: 18px; cursor: pointer; }
+  tr.fechado td { color: var(--suave); }
+  .t-fechado { background: var(--ok-fundo); color: var(--ok); font-weight: 600; }
+  .fundo-modal { position: fixed; inset: 0; background: rgba(28,27,25,.45); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
+  .modal { background: #fff; border-radius: 16px; max-width: 560px; width: 100%; padding: 24px; max-height: 85vh; display: flex; flex-direction: column; }
+  .modal h3 { margin: 0 0 8px; font-size: 20px; }
+  .modal ul { margin: 8px 0 16px; padding-left: 20px; overflow-y: auto; max-height: 40vh; line-height: 1.6; font-size: 14px; }
+  .modal .botoes { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; }
+  /* Precisa ficar por último: esconde qualquer elemento, mesmo os que têm display próprio. */
+  .oculto { display: none !important; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Pente fino: links abertos no meu Drive</h1>
-  <p class="sub">Esta página procura, nos arquivos que <b>você é dono</b>, quais estão abertos para
+  <h1 id="titulo">Pente fino: links abertos no meu Drive</h1>
+  <p class="sub" id="subtitulo">Esta página procura, nos arquivos que <b>você é dono</b>, quais estão abertos para
     <b>qualquer pessoa com o link</b> ou <b>públicos na web</b>. Assim você decide o que fechar.</p>
   <p class="conta" id="conta"></p>
 
-  <div class="garantia">
+  <div class="garantia" id="garantia">
     <strong>Esta página só olha, não mexe em nada.</strong>
     Ela tem permissão apenas para ver nome, tipo e compartilhamento dos seus arquivos. Não abre o conteúdo,
     não muda compartilhamento e não apaga nada. O resultado aparece só para você, nesta tela.
@@ -88,6 +105,14 @@
     </div>
 
     <div id="blocoLista">
+      <div id="irFechar" class="ir-fechar oculto">
+        <strong>Quer fechar vários links de uma vez?</strong>
+        <p style="margin:4px 0 0;font-size:14px">Existe uma segunda página que fecha os arquivos que você marcar,
+          com confirmação antes e opção de desfazer. Ela pede uma permissão maior do Google (para poder mudar o
+          compartilhamento). Se preferir, feche à mão pelo passo a passo no fim desta página.</p>
+        <a id="linkFechar" class="botao" href="#" target="_blank" rel="noopener">Abrir a página de fechar links</a>
+      </div>
+
       <h2>Arquivos encontrados</h2>
       <p class="sub" style="font-size:14px">Os que merecem atenção primeiro aparecem no topo: quem dá permissão de
         <b>editor</b> a qualquer pessoa e os que, pelo nome, parecem ter dados sensíveis.</p>
@@ -99,9 +124,15 @@
         <button class="chip" data-f="publico" onclick="filtrar(this)">Públicos na web</button>
         <button class="sec" onclick="baixarCsv()" style="margin-left:auto">Baixar lista (CSV)</button>
       </div>
+      <div id="feito" class="feito oculto" role="status" aria-live="polite"></div>
+      <div id="barraFechar" class="barra-fechar oculto">
+        <span id="contSel"><b>0</b> selecionados</span>
+        <button id="btnFechar" class="perigo" onclick="pedirConfirmacao()" disabled>Mudar para Restrito</button>
+        <span style="font-size:13px;color:var(--atencao)">Nada muda até você confirmar.</span>
+      </div>
       <div class="tabela">
         <table>
-          <thead><tr><th>Arquivo</th><th>Tipo</th><th>Quem acessa</th><th>Permissão</th><th>Modificado</th></tr></thead>
+          <thead><tr><th id="thSel" class="col-sel oculto"><input type="checkbox" id="selTodos" aria-label="Selecionar todos os arquivos visíveis" onchange="selecionarTodos(this.checked)"></th><th>Arquivo</th><th>Tipo</th><th>Quem acessa</th><th>Permissão</th><th>Modificado</th></tr></thead>
           <tbody id="linhas"></tbody>
         </table>
       </div>
@@ -116,6 +147,8 @@
         <p style="margin:10px 0 0;font-size:14px;color:var(--suave)">Antes de fechar, confirme se ninguém de fora
           (cliente, fornecedor) depende desse link. Se depender, adicione a pessoa pelo e-mail.
           Depois, clique em "Verificar meu Drive" de novo para atualizar a lista.</p>
+        <p style="margin:10px 0 0;font-size:14px;color:var(--suave)"><b>Atenção com pastas:</b> fechar o link de uma
+          pasta não fecha os arquivos dentro dela que tenham link próprio. Eles continuam aparecendo na lista.</p>
       </div>
     </div>
 
@@ -123,6 +156,20 @@
       e arquivos de Drives compartilhados ficam de fora.</p>
   </section>
 </main>
+
+<div id="confirmar" class="fundo-modal oculto" role="dialog" aria-modal="true" aria-labelledby="tituloConfirmar">
+  <div class="modal">
+    <h3 id="tituloConfirmar">Mudar para Restrito?</h3>
+    <p style="font-size:14px;margin:0">Estes arquivos vão deixar de abrir para quem tem só o link. Pessoas e grupos
+      adicionados pelo e-mail continuam com acesso. Se alguém de fora (cliente, fornecedor) depende do link,
+      cancele e adicione a pessoa pelo e-mail antes.</p>
+    <ul id="listaConfirmar"></ul>
+    <div class="botoes">
+      <button class="sec" onclick="fecharConfirmacao()">Cancelar</button>
+      <button id="btnConfirmar" class="perigo" onclick="confirmarFechar()">Sim, mudar para Restrito</button>
+    </div>
+  </div>
+</div>
 
 <script>
 /*@@ADAPTADOR@@*/
